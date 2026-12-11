@@ -1,0 +1,1352 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==========================================================
+% Paquets
+% ==========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage[sc]{mathpazo}
+\linespread{1.06}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{bm}
+\usepackage{mathrsfs}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.7cm,right=2.7cm,headheight=22pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage[output-decimal-marker={,}]{siunitx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont={bf,color=blauFosc},labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{angles,decorations.pathreplacing,decorations.markings,arrows.meta,patterns,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\usepackage[most]{tcolorbox}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+
+% ==========================================================
+% Estil
+% ==========================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{3em}
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+
+\definecolor{blauFosc}{HTML}{18324B}
+\definecolor{blauMitja}{HTML}{315A78}
+\definecolor{grisSuau}{HTML}{687782}
+\definecolor{ocre}{HTML}{B5762A}
+\definecolor{vermellos}{HTML}{A23B3B}
+\definecolor{verdos}{HTML}{3E7A55}
+
+\titleformat{\section}
+  {\Large\bfseries\color{blauFosc}\raggedright}
+  {\thesection}{0.7em}{}
+  [\vspace{0.2em}{\color{blauMitja}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{blauMitja}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{blauFosc}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
+
+\setlist[enumerate]{leftmargin=*,itemsep=0.35em,topsep=0.35em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.25em,topsep=0.3em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blauMitja,
+  urlcolor=blauMitja,
+  citecolor=blauMitja,
+  pdftitle={Bernoulli's Nightmare Goes Quantum},
+  pdfsubject={Quantització canònica d'una cadena de pèndols i d'una corda penjada},
+  pdfauthor={Cesc Barrera Serra}
+}
+
+% Capçaleres
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancyhead[L]{\small\itshape\textcolor{grisSuau}{Bernoulli's Nightmare Goes Quantum}}
+\fancyhead[R]{\small\textcolor{grisSuau}{\leftmark}}
+\fancyfoot[C]{\small\textcolor{grisSuau}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{grisSuau!60}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\textcolor{grisSuau}{\thepage}}\renewcommand{\headrulewidth}{0pt}}
+
+% Índex sense marques a la capçalera
+\makeatletter
+\newcommand{\senseMarques}{\let\@mkboth\@gobbletwo}
+\newcommand{\indexsensemarques}{\begingroup\senseMarques\tableofcontents\endgroup}
+\makeatother
+
+% Caixes per als resultats importants
+\newtcolorbox{resultat}[1][]{%
+  enhanced, breakable,
+  colback=blauMitja!5, colframe=blauMitja,
+  boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  fonttitle=\bfseries\small, coltitle=white, colbacktitle=blauMitja,
+  attach boxed title to top left={xshift=6pt,yshift=-2mm},
+  boxed title style={arc=1pt,boxrule=0pt},
+  #1}
+\newtcolorbox{nota}[1][]{%
+  enhanced, breakable,
+  colback=ocre!6, colframe=ocre!80!black,
+  boxrule=0pt, leftrule=2.5pt, arc=0pt, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  fonttitle=\bfseries\small, coltitle=ocre!70!black,
+  detach title, before upper={\tcbtitle\ },
+  #1}
+
+% Abreviatures
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Tc}{T}
+\newcommand{\vth}{\bm{\theta}}
+\newcommand{\vP}{\mathbf{P}}
+
+% Gràfics
+\pgfplotsset{
+  every axis/.append style={
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+    axis line style={grisSuau},
+    tick style={grisSuau},
+  },
+  /pgf/number format/use comma,
+}
+
+% ==========================================================
+\begin{document}
+% ==========================================================
+
+% ----------------------------------------------------------
+% Portada
+% ----------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.2cm}
+{\color{blauMitja}\rule{\textwidth}{1.2pt}}\\[0.9em]
+{\fontsize{30}{36}\selectfont\bfseries\color{blauFosc} Bernoulli's Nightmare\\[0.15em] Goes Quantum\par}
+\vspace{0.6em}
+{\Large\color{blauMitja} Quantització canònica d'una cadena de pèndols\\ i d'una corda penjada\par}
+\vspace{0.6em}
+{\color{blauMitja}\rule{\textwidth}{0.5pt}}
+
+\vspace{1.4cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+  % sostre
+  \fill[pattern=north east lines,pattern color=grisSuau] (-1.4,0) rectangle (9.4,0.35);
+  \draw[grisSuau,thick] (-1.4,0) -- (9.4,0);
+  % cadena discreta
+  \coordinate (O) at (0,0);
+  \draw[blauFosc,thick] (O) -- ++(-72:1.5) coordinate (m1)
+        -- ++(-80:1.5) coordinate (m2)
+        -- ++(-92:1.5) coordinate (m3)
+        -- ++(-103:1.5) coordinate (m4)
+        -- ++(-110:1.5) coordinate (m5);
+  \foreach \p in {m1,m2,m3,m4,m5} \fill[blauFosc] (\p) circle (4.5pt);
+  \fill[grisSuau] (O) circle (2.5pt);
+  % fletxa
+  \draw[-{Stealth[length=3mm]},ocre,very thick] (2.9,-3.8) -- (5.1,-3.8)
+       node[midway,above,font=\small,text=ocre!70!black] {$N\to\infty$};
+  % corda contínua
+  \draw[blauFosc,line width=1.6pt] plot[smooth] coordinates
+    {(7,0) (7.13,-0.94) (7.27,-1.88) (7.43,-2.81) (7.61,-3.75) (7.82,-4.69) (8.05,-5.63) (8.30,-6.56) (8.60,-7.5)};
+  \draw[grisSuau,dashed] (7,0) -- (7,-7.5);
+  \node[font=\small,text=grisSuau] at (0.9,-8.3) {cadena de $N$ pèndols};
+  \node[font=\small,text=grisSuau] at (7.8,-8.3) {corda penjada};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+\begin{flushleft}
+{\Large\bfseries\color{blauFosc} Cesc Barrera Serra}\\[0.25em]
+{\color{blauMitja} Treball de Física Quàntica}\\[0.3em]
+{\color{grisSuau}\today}
+\end{flushleft}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ----------------------------------------------------------
+% Resum i declaració
+% ----------------------------------------------------------
+\thispagestyle{plain}
+\vspace*{0.5cm}
+\begin{center}
+{\large\bfseries\color{blauFosc} Resum}
+\end{center}
+\vspace{-0.3em}
+\begin{quote}
+\small
+L'any 1732 Daniel Bernoulli va estudiar com oscil·len uns cossos penjats d'un fil i, com a cas límit, una cadena que penja verticalment. Per resoldre-ho va haver d'inventar una sèrie que avui coneixem com la funció de Bessel $J_0$, quasi un segle abans que Bessel. En aquest treball reprenc el mateix problema i el porto a la mecànica quàntica. Primer construeixo el lagrangià i l'hamiltonià d'una cadena de $N$ pèndols en l'aproximació de petites oscil·lacions, la desacoblo en modes normals i la quantitzo com un conjunt d'oscil·ladors harmònics independents, amb operadors de creació i aniquilació i estats de Fock (fonons). Després mostro explícitament com, fent $N\to\infty$, la cadena es converteix en una corda penjada descrita per un camp, comprovo numèricament que les freqüències discretes convergeixen a les de Bessel, i quantitzo el camp fins a obtenir l'operador de desplaçament $\hat x(y,t)$. Per acabar, analitzo el «malson» del títol: l'energia de punt zero i les fluctuacions del desplaçament divergeixen en el model continu, i això indica fins on arriba la validesa d'una corda ideal. Unes estimacions numèriques per a una corda real mostren per què, a la pràctica, una corda que penja del sostre és un objecte perfectament clàssic.
+\end{quote}
+
+\vspace{1.2em}
+\begin{center}
+\fbox{%
+\begin{minipage}{0.91\textwidth}
+\small
+\textbf{Declaració d'autoria i ús d'eines d'intel·ligència artificial}
+
+\vspace{0.5em}
+
+Aquest treball parteix del meu plantejament del problema físic,
+de l'organització general del contingut i del desenvolupament
+inicial del model i de les seves equacions.
+
+Durant la seva elaboració, he utilitzat una eina d'intel·ligència
+artificial com a suport per a la revisió de les derivacions
+matemàtiques i la detecció de possibles errors, la millora de la
+presentació i la maquetació del document, la generació i l'ajust
+del codi \LaTeX, i la revisió i millora de la redacció.
+
+La utilització d'aquesta eina ha estat un suport al meu procés
+de treball i aprenentatge. El plantejament inicial, les decisions
+sobre el contingut i la selecció de les modificacions que
+incorporo formen part del meu treball. Assumeixo la responsabilitat
+del document final i de comprovar que els resultats que hi presento
+siguin correctes i que en pugui explicar i justificar el contingut.
+
+\end{minipage}%
+}
+\end{center}
+
+\clearpage
+
+% ----------------------------------------------------------
+% Notació
+% ----------------------------------------------------------
+\thispagestyle{plain}
+\section*{Notació}
+\addcontentsline{toc}{section}{Notació}
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\rowcolors{2}{blauMitja!6}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}X}
+\rowcolor{blauFosc}
+\textcolor{white}{\textbf{Símbol}} & \textcolor{white}{\textbf{Significat}} \\
+\multicolumn{2}{l}{\cellcolor{blauMitja!18}\textbf{Model discret: cadena de pèndols}} \\
+$N$ & Nombre de pèndols (masses) de la cadena. \\
+$m,\ l$ & Massa de cada partícula i longitud de cada braç. \\
+$g$ & Acceleració de la gravetat. \\
+$\theta_i,\ \dot\theta_i$ & Angle del braç $i$ respecte de la vertical i la seva velocitat angular. \\
+$x_k,\ y_k$ & Coordenades cartesianes de la massa $k$ ($y$ positiva cap avall). \\
+$T,\ V$ & Energia cinètica i energia potencial gravitatòria. \\
+$\mathcal L$ & Lagrangià, $\mathcal L=T-V$. \\
+$P_i$ & Moment canònic conjugat de $\theta_i$. \\
+$\vth,\ \vP$ & Vectors columna $(\theta_1,\dots,\theta_N)^{T}$ i $(P_1,\dots,P_N)^{T}$. \\
+$M,\ K$ & Matriu de massa (inèrcia) i matriu de rigidesa. \\
+$\omega_k,\ \mathbf u_k$ & Freqüència pròpia i vector propi del mode normal $k$. \\
+$U,\ \Omega$ & Matriu de vectors propis ($M$-ortonormals) i $\Omega=\operatorname{diag}(\omega_1,\dots,\omega_N)$. \\
+$q_k,\ p_k$ & Coordenada i moment canònics del mode normal $k$. \\
+$\hat a_k,\ \hat a_k^\dagger$ & Operadors d'aniquilació i de creació del mode $k$. \\
+$\hat N_k=\hat a_k^\dagger\hat a_k$ & Operador nombre (de fonons) del mode $k$. \\
+$|n_1,\dots,n_N\rangle$ & Estat de Fock amb $n_k$ quàntums al mode $k$. \\
+$\hbar$ & Constant de Planck reduïda. \\
+\multicolumn{2}{l}{\cellcolor{blauMitja!18}\textbf{Model continu: corda penjada}} \\
+$L,\ \lambda$ & Longitud total i densitat lineal de massa de la corda. \\
+$y,\ \eta$ & Distància al punt de suspensió (cap avall) i variable adimensional $\eta=y/L$. \\
+$\tau(y)$ & Tensió estàtica, $\tau(y)=\lambda g(L-y)$. \\
+$x(y,t),\ \hat x(y,t)$ & Desplaçament horitzontal (camp clàssic) i l'operador corresponent. \\
+$\Pi(y,t)$ & Densitat de moment canònic, $\Pi=\lambda\,\partial_t x$. \\
+$\mathscr L$ & Densitat lagrangiana, $\mathcal L=\int_0^L\mathscr L\,\dd y$. \\
+$\phi_n(y)$ & Funció pròpia del mode $n$, normalitzada amb el pes $\lambda$. \\
+$J_0,\ J_1$ & Funcions de Bessel de primera espècie d'ordre zero i u. \\
+$\alpha_n$ & $n$-èsim zero positiu de $J_0$: $\alpha_1\simeq 2{,}405$, $\alpha_2\simeq5{,}520$, \dots \\
+$E_0,\ N_{\max}$ & Energia de punt zero i nombre màxim de modes (tall). \\
+$|\beta\rangle$ & Estat coherent, $\hat a|\beta\rangle=\beta|\beta\rangle$. \\
+\end{tabularx}
+\rowcolors{2}{}{}
+\normalsize
+
+\vspace{1em}
+{\small\color{grisSuau} Convencions: l'accent circumflex $\hat{\ }$ indica un operador; el punt indica derivada temporal; $\partial_t$ i $\partial_y$ són derivades parcials. Els vectors i matrius del model discret van en negreta o en majúscula.}
+
+\clearpage
+\thispagestyle{plain}
+\indexsensemarques
+\clearpage
+
+% ==========================================================
+\section{Introducció}
+% ==========================================================
+
+Penjem una cadena del sostre i donem-li un cop suau. La cadena oscil·la, però no com una corda de guitarra: la part de dalt suporta el pes de tota la cadena i està molt tensa, mentre que l'extrem de baix no suporta res i es mou amb molta més llibertat. Aquesta tensió que canvia al llarg de la cadena és el que fa el problema interessant, i també el que el fa difícil.
+
+Daniel Bernoulli s'hi va enfrontar el 1732, quan treballava a Sant Petersburg~\cite{bernoulli1738}. Va començar amb uns quants cossos lligats a un fil, és a dir, amb un sistema discret, i després va passar al cas d'una cadena contínua. La solució que va trobar per a la forma dels modes era una sèrie infinita que avui reconeixem com la funció de Bessel $J_0$, prop de noranta anys abans del treball sistemàtic de Bessel~\cite{watson}. Aquest és, de fet, el primer lloc on apareixen les funcions de Bessel en la física.
+
+El títol del treball juga amb aquesta història. Aquí reprenc el problema de Bernoulli, amb el mateix camí del discret al continu, però hi afegeixo $\hbar$. La pregunta és què passa quan aquest sistema clàssic tan conegut es quantitza. Una part de la resposta és tranquil·litzadora: tot funciona com un conjunt d'oscil·ladors harmònics. L'altra part és el «malson»: en el límit continu apareixen quantitats infinites que ens obliguen a pensar on deixa de valdre el model.
+
+El recorregut és aquest:
+\begin{enumerate}
+  \item \textbf{Cadena de pèndols clàssica} (seccions~\ref{sec:lagrangia} i~\ref{sec:hamiltonia}). Construeixo les energies, el lagrangià en l'aproximació de petites oscil·lacions i, amb una transformació de Legendre, l'hamiltonià en forma matricial.
+  \item \textbf{Quantització i modes normals} (seccions~\ref{sec:quantitzacio}--\ref{sec:fonons}). Converteixo les variables en operadors, desacoblo el sistema amb modes normals, introdueixo els operadors de creació i aniquilació i arribo als estats de Fock i al concepte de fonó.
+  \item \textbf{Pas al continu} (secció~\ref{sec:continu}). Mostro com, si es canvia a coordenades cartesianes i es fa $N\to\infty$, el lagrangià de la cadena es converteix en el d'una corda penjada, i comprovo numèricament que les freqüències de la cadena convergeixen a les de Bessel.
+  \item \textbf{Corda penjada quàntica} (seccions~\ref{sec:corda}--\ref{sec:desplacament}). Resolc els modes de Bessel, construeixo l'hamiltonià del camp, el quantitzo i obtinc l'operador de desplaçament $\hat x(y,t)$ i la seva evolució.
+  \item \textbf{El malson} (secció~\ref{sec:malson}). Analitzo la divergència de l'energia de punt zero i de les fluctuacions del desplaçament, i estimo els ordres de magnitud per a una corda real.
+\end{enumerate}
+
+Tot el treball es fa dins de dues hipòtesis que convé tenir presents des del principi: les oscil·lacions són petites (aproximació harmònica) i la corda és ideal, és a dir, flexible, inextensible i uniforme.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+  % ---------- cadena discreta ----------
+  \fill[pattern=north east lines,pattern color=grisSuau] (-1.4,0) rectangle (2.2,0.25);
+  \draw[grisSuau,thick] (-1.4,0) -- (2.2,0);
+  \coordinate (P0) at (0,0);
+  \draw[blauFosc,thick] (P0) -- ++(-62:1.4) coordinate (P1);
+  \draw[blauFosc,thick] (P1) -- ++(-68:1.4) coordinate (P2);
+  \draw[blauFosc,thick,densely dotted] (P2) -- ++(-92:0.9) coordinate (P3);
+  \draw[blauFosc,thick] (P3) -- ++(-112:1.4) coordinate (P4);
+  % verticals de referència i angles
+  \draw[grisSuau,dashed] (P0) -- ++(0,-1.25) coordinate (V0);
+  \draw[grisSuau,dashed] (P1) -- ++(0,-1.25) coordinate (V1);
+  \draw[grisSuau,dashed] (P3) -- ++(0,-1.25) coordinate (V3);
+  \pic[draw=ocre,thick,angle radius=0.85cm,pic text={$\theta_1$},angle eccentricity=1.4,pic text options={font=\footnotesize}] {angle=V0--P0--P1};
+  \pic[draw=ocre,thick,angle radius=0.85cm,pic text={$\theta_2$},angle eccentricity=1.5,pic text options={font=\footnotesize}] {angle=V1--P1--P2};
+  \pic[draw=ocre,thick,angle radius=0.85cm,pic text={$\theta_N$},angle eccentricity=1.45,pic text options={font=\footnotesize}] {angle=P4--P3--V3};
+  \foreach \p in {P1,P2,P3,P4} \fill[blauFosc] (\p) circle (3.2pt);
+  \fill[grisSuau] (P0) circle (1.8pt);
+  \node[font=\footnotesize,right=4pt] at (P1) {$m$};
+  \node[font=\footnotesize,right=4pt] at (P2) {$m$};
+  \node[font=\footnotesize,left=5pt] at (P4) {$m$};
+  \node[font=\footnotesize,above right=-1pt] at ($(P0)!0.5!(P1)$) {$l$};
+  % eixos
+  \draw[->,grisSuau] (-1.45,-0.7) -- ++(0.55,0) node[right,font=\footnotesize] {$x$};
+  \draw[->,grisSuau] (-1.45,-0.7) -- ++(0,-0.55) node[below,font=\footnotesize] {$y$};
+  \node[font=\small] at (0.5,-5.4) {(a) cadena de $N$ pèndols};
+
+  % ---------- corda contínua ----------
+  \begin{scope}[xshift=6.2cm]
+  \fill[pattern=north east lines,pattern color=grisSuau] (-1.4,0) rectangle (2.4,0.25);
+  \draw[grisSuau,thick] (-1.4,0) -- (2.4,0);
+  \draw[grisSuau,dashed] (0,0) -- (0,-4.8);
+  \draw[blauFosc,line width=1.5pt] plot[smooth] coordinates
+    {(0,0) (0.10,-0.6) (0.22,-1.2) (0.35,-1.8) (0.49,-2.4) (0.65,-3.0) (0.83,-3.6) (1.02,-4.2) (1.23,-4.8)};
+  \fill[blauFosc] (1.23,-4.8) circle (1.6pt);
+  % desplaçament
+  \draw[<->,vermellos] (0,-3.0) -- (0.65,-3.0) node[midway,below=1pt,font=\footnotesize] {$x(y,t)$};
+  % tensió
+  \draw[->,verdos,thick] (0.22,-1.2) -- ++(-0.14,0.9) node[right=2pt,font=\footnotesize] {$\tau(y)$};
+  % L
+  \draw[decorate,decoration={brace,amplitude=5pt},grisSuau] (-0.3,-4.8) -- (-0.3,0) node[midway,left=6pt,font=\small] {$L$};
+  \draw[->,grisSuau] (-1.65,-0.7) -- ++(0.55,0) node[right,font=\footnotesize] {$x$};
+  \draw[->,grisSuau] (-1.65,-0.7) -- ++(0,-0.55) node[below,font=\footnotesize] {$y$};
+  \node[font=\footnotesize,text=grisSuau,anchor=west] at (1.45,-4.45) {extrem};
+  \node[font=\footnotesize,text=grisSuau,anchor=west] at (1.45,-4.8) {lliure};
+  \node[font=\footnotesize,text=grisSuau,anchor=south] at (0.5,0.3) {extrem fix};
+  \node[font=\small] at (0.6,-5.4) {(b) corda penjada};
+  \end{scope}
+\end{tikzpicture}
+\caption{Els dos sistemes del treball. (a) Cadena de $N$ pèndols articulats: cada braç de longitud $l$ forma un angle $\theta_i$ amb la vertical i a cada articulació hi ha una massa $m$. (b) Corda penjada de longitud $L$ i densitat $\lambda$, descrita pel desplaçament horitzontal $x(y,t)$; la tensió $\tau(y)=\lambda g(L-y)$ és màxima a dalt i s'anul·la a l'extrem lliure. La forma dibuixada és el primer mode normal.}
+\label{fig:esquema}
+\end{figure}
+
+% ==========================================================
+\section{Formulació lagrangiana clàssica}\label{sec:lagrangia}
+% ==========================================================
+
+\subsection{Geometria i energies}
+
+Considerem una cadena de $N$ pèndols articulats, tots amb la mateixa massa $m$ i la mateixa longitud $l$ (figura~\ref{fig:esquema}a). El braç $i$ forma un angle $\theta_i(t)$ amb la vertical, amb $i=1,\dots,N$. Prenem l'origen al punt de suspensió, l'eix $x$ horitzontal i l'eix $y$ \emph{positiu cap avall}. La posició de la massa $k$ s'obté sumant els braços que té per sobre:
+\begin{align}
+x_k &= l\sum_{i=1}^{k}\sin\theta_i \quad\Longrightarrow\quad \dot x_k = l\sum_{i=1}^{k}\dot\theta_i\cos\theta_i, \label{eq:pos_x}\\
+y_k &= l\sum_{i=1}^{k}\cos\theta_i \quad\Longrightarrow\quad \dot y_k = -l\sum_{i=1}^{k}\dot\theta_i\sin\theta_i. \label{eq:pos_y}
+\end{align}
+
+El quadrat de la velocitat de la massa $k$, $v_k^2=\dot x_k^2+\dot y_k^2$, és
+\begin{align}
+v_k^2 &= l^2\left(\sum_{i=1}^{k}\dot\theta_i\cos\theta_i\right)^{\!2} + l^2\left(\sum_{i=1}^{k}\dot\theta_i\sin\theta_i\right)^{\!2} \nonumber\\
+&= l^2\sum_{i=1}^{k}\sum_{j=1}^{k}\dot\theta_i\dot\theta_j\left(\cos\theta_i\cos\theta_j+\sin\theta_i\sin\theta_j\right) \nonumber\\
+&= l^2\sum_{i=1}^{k}\sum_{j=1}^{k}\dot\theta_i\dot\theta_j\cos(\theta_i-\theta_j).
+\end{align}
+Per tant, l'energia cinètica total és
+\begin{equation}
+T=\frac12\sum_{k=1}^{N} m v_k^2=\frac12 ml^2\sum_{k=1}^{N}\sum_{i=1}^{k}\sum_{j=1}^{k}\dot\theta_i\dot\theta_j\cos(\theta_i-\theta_j).
+\end{equation}
+
+Aquesta triple suma es pot simplificar canviant l'ordre dels sumatoris. Fixats $i$ i $j$, el terme $\dot\theta_i\dot\theta_j\cos(\theta_i-\theta_j)$ apareix per a totes les masses $k$ que estan per sota de tots dos braços, és a dir, per a $k=\max(i,j),\dots,N$. Hi ha $N-\max(i,j)+1$ masses així, de manera que
+\begin{equation}
+\sum_{k=1}^{N}\sum_{i=1}^{k}\sum_{j=1}^{k}\ \longrightarrow\ \sum_{i=1}^{N}\sum_{j=1}^{N}\sum_{k=\max(i,j)}^{N}
+\quad\Longrightarrow\quad
+T=\frac12 ml^2\sum_{i,j=1}^{N}\bigl(N-\max(i,j)+1\bigr)\dot\theta_i\dot\theta_j\cos(\theta_i-\theta_j).
+\label{eq:T_exacta}
+\end{equation}
+
+Per a l'energia potencial gravitatòria, com que $y$ creix cap avall, l'altura de la massa $k$ és $-y_k$ i
+\begin{equation}
+V=-\sum_{k=1}^{N}mg\,y_k=-mgl\sum_{k=1}^{N}\sum_{i=1}^{k}\cos\theta_i=-mgl\sum_{i=1}^{N}(N-i+1)\cos\theta_i.
+\label{eq:U_exacta}
+\end{equation}
+Aquí hem fet servir el mateix truc: l'angle $\theta_i$ afecta l'altura de les $N-i+1$ masses que hi ha per sota del braç $i$. Aquest factor té una lectura física clara: $(N-i+1)mg$ és el pes que penja del braç $i$, és a dir, la seva tensió en equilibri. Hi tornarem a la secció~\ref{sec:continu}.
+
+El lagrangià exacte és $\mathcal L=T-V$, amb $T$ i $V$ donats per~\eqref{eq:T_exacta} i~\eqref{eq:U_exacta}.
+
+\subsection{Aproximació de petites oscil·lacions}
+
+Considerem ara petites desviacions respecte de l'equilibri, $|\theta_i|\ll1$, i quedem-nos amb els termes fins a segon ordre en les variables $\theta_i$ i $\dot\theta_i$:
+\begin{equation}
+\cos(\theta_i-\theta_j)\simeq1-\frac{(\theta_i-\theta_j)^2}{2},\qquad \cos\theta_i\simeq1-\frac{\theta_i^2}{2}.
+\end{equation}
+A l'energia cinètica, el factor $\dot\theta_i\dot\theta_j$ ja és de segon ordre, de manera que la correcció $(\theta_i-\theta_j)^2/2$ donaria termes de quart ordre i es pot descartar: n'hi ha prou amb $\cos(\theta_i-\theta_j)\simeq1$. A l'energia potencial, en canvi, la correcció quadràtica és justament el terme que ens interessa. Eliminant la constant additiva $-mgl\sum_i(N-i+1)$, que no afecta les equacions del moviment, obtenim
+\begin{equation}
+\mathcal L\simeq\frac12 ml^2\sum_{i,j=1}^{N}\bigl(N-\max(i,j)+1\bigr)\dot\theta_i\dot\theta_j-\frac12 mgl\sum_{i=1}^{N}(N-i+1)\,\theta_i^2.
+\label{eq:L_harm}
+\end{equation}
+
+% ==========================================================
+\section{Formulació hamiltoniana i transformació de Legendre}\label{sec:hamiltonia}
+% ==========================================================
+
+\subsection{Forma matricial}
+
+El lagrangià~\eqref{eq:L_harm} és una forma quadràtica. Definim la \emph{matriu de massa} $M$ i la \emph{matriu de rigidesa} $K$:
+\begin{equation}
+M_{ij}=ml^2\bigl(N-\max(i,j)+1\bigr),\qquad K_{ij}=mgl\,(N-i+1)\,\delta_{ij}.
+\label{eq:MK}
+\end{equation}
+Amb $\vth=(\theta_1,\dots,\theta_N)^T$, el lagrangià queda
+\begin{equation}
+\mathcal L=\frac12\,\dot\vth^{T}M\dot\vth-\frac12\,\vth^{T}K\vth.
+\end{equation}
+Per exemple, per a $N=3$,
+\begin{equation}
+M=ml^2\begin{pmatrix}3&2&1\\2&2&1\\1&1&1\end{pmatrix},\qquad
+K=mgl\begin{pmatrix}3&0&0\\0&2&0\\0&0&1\end{pmatrix}.
+\end{equation}
+Fixem-nos en l'estructura: $K$ és diagonal, però $M$ és plena. L'acoblament entre pèndols és \emph{inercial}: si movem el braç de dalt, arrosseguem totes les masses que té per sota.
+
+\begin{nota}[title={Per què $M$ és invertible?}]
+La transformació de Legendre necessita $M^{-1}$, així que convé assegurar-se que existeix. En l'aproximació harmònica, l'equació~\eqref{eq:pos_x} dona $x_k\simeq l\sum_{i\le k}\theta_i$, és a dir, $\mathbf x=l A\vth$, amb $A$ la matriu triangular inferior plena d'uns ($A_{ki}=1$ si $i\le k$ i $0$ altrament). Com que les velocitats verticals són de segon ordre, $T\simeq\frac12 m\,\dot{\mathbf x}^T\dot{\mathbf x}=\frac12 ml^2\,\dot\vth^TA^TA\,\dot\vth$, i per tant
+\[
+M=ml^2A^TA,\qquad (A^TA)_{ij}=\#\{k:\ k\ge i,\ k\ge j\}=N-\max(i,j)+1 .
+\]
+Com que $\det A=1$, $M$ és simètrica i \emph{definida positiva}: $\dot\vth^TM\dot\vth=ml^2\|A\dot\vth\|^2>0$ per a tot $\dot\vth\neq0$. Per tant, $M^{-1}$ existeix sempre.
+\end{nota}
+
+\subsection{Moments conjugats i hamiltonià}
+
+Els moments conjugats són
+\begin{equation}
+P_k=\frac{\partial\mathcal L}{\partial\dot\theta_k}
+=\frac{\partial}{\partial\dot\theta_k}\left[\frac12 ml^2\sum_{i,j=1}^{N}\bigl(N-\max(i,j)+1\bigr)\dot\theta_i\dot\theta_j\right]
+=ml^2\sum_{j=1}^{N}\bigl(N-\max(k,j)+1\bigr)\dot\theta_j,
+\end{equation}
+on hem fet servir que la matriu és simètrica, de manera que els dos termes que surten en derivar el producte $\dot\theta_i\dot\theta_j$ són iguals. En forma vectorial,
+\begin{equation}
+\vP=M\dot\vth\quad\Longrightarrow\quad\dot\vth=M^{-1}\vP.
+\end{equation}
+
+Ara apliquem la transformació de Legendre, $H=\vP^T\dot\vth-\mathcal L$:
+\begin{align}
+H&=\vP^T\dot\vth-\frac12\dot\vth^TM\dot\vth+\frac12\vth^TK\vth \nonumber\\
+&=\vP^TM^{-1}\vP-\frac12\,(M^{-1}\vP)^TM(M^{-1}\vP)+\frac12\vth^TK\vth \nonumber\\
+&=\vP^TM^{-1}\vP-\frac12\vP^TM^{-1}\vP+\frac12\vth^TK\vth,
+\end{align}
+on a l'últim pas hem fet servir $(M^{-1})^T=M^{-1}$. Per tant:
+
+\begin{resultat}[title={Hamiltonià clàssic de la cadena}]
+\begin{equation}
+H(\vth,\vP)=\frac12\,\vP^TM^{-1}\vP+\frac12\,\vth^TK\vth
+=\frac12\sum_{i,j=1}^{N}(M^{-1})_{ij}P_iP_j+\frac12\sum_{k=1}^{N}K_{kk}\,\theta_k^2 .
+\label{eq:H_clas}
+\end{equation}
+\end{resultat}
+
+En la quantització que ve a continuació treballem dins d'aquesta aproximació harmònica. Això vol dir que tractem els angles com a variables reals que poden prendre qualsevol valor de $\mathbb R$ (en lloc de variables periòdiques a $(-\pi,\pi]$) i que descartem els termes d'ordre superior.
+
+% ==========================================================
+\section{Quantització canònica de la cadena}\label{sec:quantitzacio}
+% ==========================================================
+
+Per quantitzar, promovem coordenades i moments a operadors. En la representació de posicions, on l'estat és una funció d'ona $\Psi(\theta_1,\dots,\theta_N)$,
+\begin{equation}
+\hat\theta_k\Psi=\theta_k\Psi,\qquad \hat P_k\Psi=-\ii\hbar\,\frac{\partial\Psi}{\partial\theta_k}.
+\end{equation}
+
+\subsection{Comprovació de les relacions de commutació}
+
+Verifiquem pas a pas els commutadors fonamentals.
+\begin{enumerate}
+\item \textbf{Coordenades entre si.} Els operadors $\hat\theta_k$ són multiplicacions, i multiplicar commuta: $[\hat\theta_k,\hat\theta_n]=0$.
+
+\item \textbf{Moments entre si.} Apliquem el commutador sobre una funció d'ona de prova $\Psi$:
+\begin{align}
+[\hat P_k,\hat P_n]\Psi
+&=\left(-\ii\hbar\frac{\partial}{\partial\theta_k}\right)\!\left(-\ii\hbar\frac{\partial\Psi}{\partial\theta_n}\right)
+-\left(-\ii\hbar\frac{\partial}{\partial\theta_n}\right)\!\left(-\ii\hbar\frac{\partial\Psi}{\partial\theta_k}\right)\nonumber\\
+&=-\hbar^2\left(\frac{\partial^2\Psi}{\partial\theta_k\partial\theta_n}-\frac{\partial^2\Psi}{\partial\theta_n\partial\theta_k}\right).
+\end{align}
+Si $\Psi$ és de classe $C^2$, pel \textbf{teorema de Schwarz} les derivades creuades coincideixen, i per tant $[\hat P_k,\hat P_n]=0$.
+
+\item \textbf{Coordenada i moment.}
+\begin{align}
+[\hat\theta_i,\hat P_j]\Psi
+&=\theta_i\left(-\ii\hbar\frac{\partial\Psi}{\partial\theta_j}\right)-\left(-\ii\hbar\frac{\partial}{\partial\theta_j}(\theta_i\Psi)\right)\nonumber\\
+&=-\ii\hbar\,\theta_i\frac{\partial\Psi}{\partial\theta_j}+\ii\hbar\left(\frac{\partial\theta_i}{\partial\theta_j}\Psi+\theta_i\frac{\partial\Psi}{\partial\theta_j}\right)
+=\ii\hbar\,\delta_{ij}\Psi,
+\end{align}
+és a dir, $[\hat\theta_i,\hat P_j]=\ii\hbar\,\delta_{ij}$.
+\end{enumerate}
+
+\subsection{Hermiticitat de l'hamiltonià}
+
+L'operador hamiltonià és
+\begin{equation}
+\hat H=\frac12\sum_{i,j}(M^{-1})_{ij}\hat P_i\hat P_j+\frac12\sum_k K_{kk}\hat\theta_k^2 .
+\end{equation}
+Aquí no hi ha cap problema d'ordenació: els elements de $M^{-1}$ són nombres reals constants, de manera que commuten amb tots els operadors,
+\begin{equation}
+\bigl[(M^{-1})_{ij},\hat P_n\bigr]\Psi=-\ii\hbar(M^{-1})_{ij}\frac{\partial\Psi}{\partial\theta_n}+\ii\hbar\frac{\partial}{\partial\theta_n}\bigl((M^{-1})_{ij}\Psi\bigr)=0,
+\end{equation}
+i $\hat P_i\hat P_j=\hat P_j\hat P_i$. Com que $\hat\theta_k$ i $\hat P_k$ són hermítics i $M^{-1}$ i $K$ són reals i simètriques, $\hat H^\dagger=\hat H$. (Una demostració rigorosa de l'autoadjunció requeriria especificar el domini dels operadors a $L^2(\mathbb R^N)$; aquí no hi entrarem.)
+
+% ==========================================================
+\section{Desacoblament i modes normals}\label{sec:modes}
+% ==========================================================
+
+En les coordenades $\theta_i$ l'hamiltonià no és una suma d'oscil·ladors independents: els termes no diagonals de $M^{-1}$ acoblen els moments. Els parells $(\hat\theta_j,\hat P_j)$ són perfectament canònics, però no són les variables naturals del problema. Busquem-ne unes que sí que ho siguin.
+
+\subsection{El problema generalitzat de valors propis}
+
+Les equacions d'Euler--Lagrange del lagrangià harmònic són
+\begin{equation}
+\frac{\dd}{\dd t}\left(\frac{\partial\mathcal L}{\partial\dot\theta_i}\right)-\frac{\partial\mathcal L}{\partial\theta_i}=0
+\quad\Longrightarrow\quad M\ddot\vth+K\vth=\mathbf 0 .
+\end{equation}
+Proposem solucions harmòniques $\vth(t)=\mathbf u\,e^{\ii\omega t}$:
+\begin{equation}
+\left(K-\omega^2M\right)\mathbf u=\mathbf 0,
+\label{eq:gen_eig}
+\end{equation}
+que té solucions no trivials només si se satisfà la condició secular $\det(K-\omega^2M)=0$. Això dona $N$ valors $\omega_k^2$, que són reals i positius perquè $M$ i $K$ són simètriques i definides positives.
+
+Els vectors propis tenen una propietat d'ortogonalitat important. Si $K\mathbf u_k=\omega_k^2M\mathbf u_k$ i $K\mathbf u_j=\omega_j^2M\mathbf u_j$, multiplicant la primera per $\mathbf u_j^T$, la segona per $\mathbf u_k^T$ i restant, la simetria de $M$ i $K$ dona
+\begin{equation}
+(\omega_k^2-\omega_j^2)\,\mathbf u_j^TM\mathbf u_k=0 .
+\end{equation}
+Per tant, modes amb freqüències diferents són ortogonals \emph{respecte de $M$}. Normalitzant-los,
+\begin{equation}
+\mathbf u_j^TM\mathbf u_k=\delta_{jk},\qquad \mathbf u_j^TK\mathbf u_k=\omega_k^2\,\delta_{jk}.
+\end{equation}
+Construïm la matriu $U=(\mathbf u_1\,|\,\mathbf u_2\,|\cdots|\,\mathbf u_N)$ i $\Omega=\operatorname{diag}(\omega_1,\dots,\omega_N)$. Les relacions anteriors diuen que $U$ diagonalitza \emph{simultàniament} les dues matrius:
+\begin{equation}
+U^TMU=I,\qquad U^TKU=\Omega^2.
+\end{equation}
+D'aquí surten les relacions inverses que necessitarem:
+\begin{equation}
+M=U^{-T}U^{-1}\ \Longrightarrow\ M^{-1}=UU^T,\qquad K=U^{-T}\Omega^2U^{-1},
+\label{eq:inverses}
+\end{equation}
+on $U^{-T}\equiv(U^T)^{-1}=(U^{-1})^T$.
+
+\subsection{Coordenades normals canòniques}
+
+Definim les coordenades i els moments normals com
+\begin{equation}
+\hat{\mathbf q}=U^{-1}\hat\vth\quad(\hat\vth=U\hat{\mathbf q}),\qquad
+\hat{\mathbf p}=U^{T}\hat\vP\quad(\hat\vP=U^{-T}\hat{\mathbf p}).
+\label{eq:qp_normals}
+\end{equation}
+La manera de transformar és diferent per a coordenades i moments, i això és justament el que fa que la transformació sigui \emph{canònica}, és a dir, que conservi els commutadors:
+\begin{align}
+[\hat q_k,\hat p_l]&=\Bigl[\textstyle\sum_i(U^{-1})_{ki}\hat\theta_i,\ \sum_j U_{jl}\hat P_j\Bigr]
+=\sum_{i,j}(U^{-1})_{ki}U_{jl}\,[\hat\theta_i,\hat P_j]\nonumber\\
+&=\ii\hbar\sum_i(U^{-1})_{ki}U_{il}=\ii\hbar\,(U^{-1}U)_{kl}=\ii\hbar\,\delta_{kl}.
+\end{align}
+De la mateixa manera, $[\hat q_k,\hat q_l]=[\hat p_k,\hat p_l]=0$, perquè només hi intervenen commutadors nuls.
+
+Substituint~\eqref{eq:inverses} i~\eqref{eq:qp_normals} a l'hamiltonià,
+\begin{equation}
+\hat\vP^TM^{-1}\hat\vP=\hat{\mathbf p}^TU^{-1}(UU^T)U^{-T}\hat{\mathbf p}=\hat{\mathbf p}^T\hat{\mathbf p},\qquad
+\hat\vth^TK\hat\vth=\hat{\mathbf q}^TU^T(U^{-T}\Omega^2U^{-1})U\hat{\mathbf q}=\hat{\mathbf q}^T\Omega^2\hat{\mathbf q},
+\end{equation}
+i el sistema queda completament desacoblat:
+
+\begin{resultat}[title={Hamiltonià en modes normals}]
+\begin{equation}
+\hat H=\sum_{k=1}^{N}\left(\frac{\hat p_k^2}{2}+\frac12\,\omega_k^2\,\hat q_k^2\right).
+\label{eq:H_modes}
+\end{equation}
+\end{resultat}
+
+Són $N$ oscil·ladors harmònics independents, tots de «massa unitat» gràcies a la normalització $U^TMU=I$.
+
+\subsection{Comprovació en els casos més senzills}
+
+Per a $N=1$, les matrius es redueixen a $M=ml^2$ i $K=mgl$, i l'equació $K u=\omega^2Mu$ dona, com s'espera per a un pèndol simple,
+\begin{equation}
+\omega=\sqrt{g/l}.
+\end{equation}
+
+Per a $N=2$,
+\begin{equation}
+M=ml^2\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad K=mgl\begin{pmatrix}2&0\\0&1\end{pmatrix}.
+\end{equation}
+Definint $\mu=\omega^2l/g$, la condició secular és
+\begin{equation}
+\det\begin{pmatrix}2-2\mu&-\mu\\-\mu&1-\mu\end{pmatrix}=\mu^2-4\mu+2=0
+\quad\Longrightarrow\quad
+\omega_\pm=\sqrt{\frac gl\left(2\pm\sqrt2\right)} .
+\end{equation}
+La primera fila de~\eqref{eq:gen_eig} dona $u_2/u_1=(2-2\mu)/\mu$, que per a les dues arrels val
+\begin{equation}
+\omega_-:\ \ \mathbf u\propto\begin{pmatrix}1\\ \sqrt2\end{pmatrix},\qquad
+\omega_+:\ \ \mathbf u\propto\begin{pmatrix}1\\ -\sqrt2\end{pmatrix}.
+\end{equation}
+El mode lent té els dos braços inclinats cap al mateix costat (el de baix, una mica més); en el ràpid, cadascun va cap a un costat. Aquest és el comportament conegut del pèndol doble, i ens serveix per comprovar que les matrius $M$ i $K$ estan ben construïdes.
+
+% ==========================================================
+\section{Operadors de creació i aniquilació}\label{sec:escala}
+% ==========================================================
+
+Ara volem escriure cada terme de~\eqref{eq:H_modes} en la forma
+\begin{equation}
+\hat H=\sum_{k=1}^{N}\hbar\omega_k\left(\hat a_k^\dagger\hat a_k+\frac12\right).
+\end{equation}
+Com que els modes són independents, n'hi ha prou amb estudiar-ne un. Per simplificar la notació escrivim $\hat q$, $\hat p$, $\hat a$ i $\omega$, amb $\hat H=\frac12(\hat p^2+\omega^2\hat q^2)$ i $[\hat q,\hat p]=\ii\hbar$.
+
+\subsection{Construcció}
+
+Busquem un operador combinació lineal de $\hat q$ i $\hat p$:
+\begin{equation}
+\hat a=A\hat q+B\hat p,\qquad \hat a^\dagger=A\hat q-B\hat p,
+\label{eq:a_def}
+\end{equation}
+amb $A$ real i $B$ imaginari pur (perquè $\hat q$ i $\hat p$ són hermítics, $B^*=-B$). Calculem el producte $\hat a^\dagger\hat a$:
+\begin{align}
+\hat a^\dagger\hat a&=(A\hat q-B\hat p)(A\hat q+B\hat p)\nonumber\\
+&=A^2\hat q^2+AB\,\hat q\hat p-BA\,\hat p\hat q-B^2\hat p^2\nonumber\\
+&=A^2\hat q^2+AB\,[\hat q,\hat p]-B^2\hat p^2
+=A^2\hat q^2+\ii\hbar AB-B^2\hat p^2 .
+\end{align}
+Volem que $A^2\hat q^2-B^2\hat p^2$ sigui proporcional a $\hat H$, i això fixa
+\begin{equation}
+A=\sqrt{\frac{\omega}{2\hbar}},\qquad B=\frac{\ii}{\sqrt{2\hbar\omega}},\qquad AB=\frac{\ii}{2\hbar},
+\end{equation}
+de manera que
+\begin{equation}
+\hat a=\sqrt{\frac{\omega}{2\hbar}}\,\hat q+\frac{\ii}{\sqrt{2\hbar\omega}}\,\hat p,\qquad
+\hat a^\dagger=\sqrt{\frac{\omega}{2\hbar}}\,\hat q-\frac{\ii}{\sqrt{2\hbar\omega}}\,\hat p .
+\end{equation}
+Amb aquests valors, $\ii\hbar AB=\ii\hbar\cdot\frac{\ii}{2\hbar}=-\tfrac12$, i per tant
+\begin{equation}
+\hat a^\dagger\hat a=A^2\hat q^2-\frac12-B^2\hat p^2
+\quad\Longrightarrow\quad
+\hat a^\dagger\hat a+\frac12=A^2\hat q^2-B^2\hat p^2 .
+\end{equation}
+Substituint $A^2=\omega/2\hbar$ i $-B^2=1/(2\hbar\omega)$,
+\begin{equation}
+\hat a^\dagger\hat a+\frac12=\frac{\omega}{2\hbar}\hat q^2+\frac{1}{2\hbar\omega}\hat p^2=\frac{\hat H}{\hbar\omega}
+\quad\Longrightarrow\quad
+\hat H=\hbar\omega\left(\hat a^\dagger\hat a+\frac12\right).
+\end{equation}
+
+Comprovem que $[\hat a,\hat a^\dagger]=1$:
+\begin{equation}
+[\hat a,\hat a^\dagger]=[A\hat q+B\hat p,\,A\hat q-B\hat p]=-AB[\hat q,\hat p]+BA[\hat p,\hat q]=-2\ii\hbar AB=1 .
+\end{equation}
+Les relacions inverses, que farem servir molt al model continu, són
+\begin{equation}
+\hat q=\sqrt{\frac{\hbar}{2\omega}}\,\bigl(\hat a+\hat a^\dagger\bigr),\qquad
+\hat p=-\ii\sqrt{\frac{\hbar\omega}{2}}\,\bigl(\hat a-\hat a^\dagger\bigr).
+\label{eq:qp_a}
+\end{equation}
+
+\subsection{Commutadors amb l'hamiltonià}
+
+Fent servir $[\hat q^2,\hat p]=2\ii\hbar\hat q$ i $[\hat p^2,\hat q]=-2\ii\hbar\hat p$,
+\begin{equation}
+[\hat H,\hat p]=\frac{\omega^2}{2}[\hat q^2,\hat p]=\ii\hbar\,\omega^2\hat q,\qquad
+[\hat H,\hat q]=\frac12[\hat p^2,\hat q]=-\ii\hbar\,\hat p .
+\end{equation}
+Per tant,
+\begin{align}
+[\hat H,\hat a]&=A[\hat H,\hat q]+B[\hat H,\hat p]=-\ii\hbar A\,\hat p+\ii\hbar B\omega^2\,\hat q\nonumber\\
+&=-\hbar\omega\left(A\hat q+B\hat p\right)=-\hbar\omega\,\hat a,
+\end{align}
+on hem fet servir $\ii\hbar A=\hbar\omega B$ i $\ii\hbar B\omega^2=-\hbar\omega A$. Prenent l'adjunt, $[\hat H,\hat a^\dagger]=\hbar\omega\,\hat a^\dagger$.
+
+\subsection{L'espectre}
+
+Aquests commutadors expliquen els noms dels operadors. Si $\hat H|h\rangle=E_h|h\rangle$, aleshores
+\begin{equation}
+\hat H\,(\hat a|h\rangle)=(E_h-\hbar\omega)\,(\hat a|h\rangle),\qquad
+\hat H\,(\hat a^\dagger|h\rangle)=(E_h+\hbar\omega)\,(\hat a^\dagger|h\rangle):
+\end{equation}
+$\hat a$ treu un quàntum d'energia $\hbar\omega$ i $\hat a^\dagger$ n'afegeix un.
+
+Ara bé, l'energia no pot baixar indefinidament. Per a qualsevol estat propi normalitzat,
+\begin{equation}
+E_h=\langle h|\hat H|h\rangle=\hbar\omega\left(\langle h|\hat a^\dagger\hat a|h\rangle+\frac12\right)=\hbar\omega\left(\bigl\|\hat a|h\rangle\bigr\|^2+\frac12\right)\ \ge\ \frac{\hbar\omega}{2}.
+\end{equation}
+Si apliquem $\hat a$ repetidament, en algun moment hem d'arribar a un estat que $\hat a$ anul·li; si no, l'energia acabaria per sota de $\hbar\omega/2$. Aquest estat és el \textbf{fonamental} o buit:
+\begin{equation}
+\hat a|0\rangle=0,\qquad \hat H|0\rangle=\frac{\hbar\omega}{2}|0\rangle .
+\end{equation}
+A partir d'aquí, cada aplicació de $\hat a^\dagger$ puja l'energia en $\hbar\omega$, i l'espectre és
+\begin{equation}
+E_n=\hbar\omega\left(n+\frac12\right),\qquad n=0,1,2,\dots
+\end{equation}
+L'estat $\hat a^\dagger|0\rangle$ és el primer excitat.
+
+\subsection{Normalització dels estats}
+
+Per a un mode fix definim
+\begin{equation}
+|n\rangle=C_n\,(\hat a^\dagger)^n|0\rangle,\qquad \langle0|0\rangle=1,
+\end{equation}
+i triem $C_n$ de manera que $\langle n|n\rangle=1$. Sigui $I_n=\langle0|\hat a^n(\hat a^\dagger)^n|0\rangle$. Per inducció a partir de $[\hat a,\hat a^\dagger]=1$ es comprova que
+\begin{equation}
+[\hat a,(\hat a^\dagger)^n]=n\,(\hat a^\dagger)^{n-1}.
+\end{equation}
+Aleshores
+\begin{equation}
+I_n=\langle0|\hat a^{n-1}\,\hat a(\hat a^\dagger)^n|0\rangle
+=\langle0|\hat a^{n-1}\left[(\hat a^\dagger)^n\hat a+n(\hat a^\dagger)^{n-1}\right]|0\rangle
+=n\,I_{n-1},
+\end{equation}
+perquè $\hat a|0\rangle=0$. Com que $I_0=1$, tenim $I_n=n!$, i
+\begin{equation}
+1=\langle n|n\rangle=|C_n|^2\,n!\quad\Longrightarrow\quad C_n=\frac{1}{\sqrt{n!}},
+\end{equation}
+on hem triat una fase real i positiva. Els estats normalitzats d'un mode són
+\begin{equation}
+|n\rangle=\frac{(\hat a^\dagger)^n}{\sqrt{n!}}|0\rangle,
+\qquad\text{amb}\qquad
+\hat a^\dagger|n\rangle=\sqrt{n+1}\,|n+1\rangle,\quad \hat a|n\rangle=\sqrt n\,|n-1\rangle .
+\end{equation}
+
+% ==========================================================
+\section{Hamiltonià final i concepte de fonó}\label{sec:fonons}
+% ==========================================================
+
+Per a $N$ modes independents, l'estat de Fock global és
+\begin{equation}
+|n_1,\dots,n_N\rangle=\prod_{k=1}^{N}\frac{(\hat a_k^\dagger)^{n_k}}{\sqrt{n_k!}}\;|0\rangle,
+\end{equation}
+on el buit global satisfà $\hat a_k|0\rangle=0$ per a tot $k$. Els operadors de modes diferents commuten, $[\hat a_k,\hat a_l^\dagger]=\delta_{kl}$ i $[\hat a_k,\hat a_l]=0$, de manera que l'ordre del producte no importa.
+
+L'operador nombre del mode $k$,
+\begin{equation}
+\hat N_k=\hat a_k^\dagger\hat a_k,\qquad
+\hat N_k|n_1,\dots,n_k,\dots,n_N\rangle=n_k\,|n_1,\dots,n_k,\dots,n_N\rangle,
+\end{equation}
+compta quants quàntums hi ha al mode $k$. Aquests quàntums són els \textbf{fonons} de la cadena. L'hamiltonià total és
+
+\begin{resultat}[title={Espectre quàntic de la cadena}]
+\begin{equation}
+\hat H=\sum_{k=1}^{N}\hbar\omega_k\left(\hat N_k+\frac12\right),\qquad
+E_{\{n\}}=\sum_{k=1}^{N}\hbar\omega_k\left(n_k+\frac12\right),\quad n_k=0,1,2,\dots
+\label{eq:E_cadena}
+\end{equation}
+\end{resultat}
+
+Un fonó del mode $k$ no és una partícula localitzada en un pèndol concret, sinó una excitació del patró col·lectiu $\mathbf u_k$. Afegir un fonó al mode $k$ vol dir afegir una energia $\hbar\omega_k$ a tot aquest patró de moviment. (Això no vol dir que totes les coordenades hagin de tenir amplitud no nul·la en cada mode, però en general en tenen.)
+
+\subsection{El buit de la cadena correlaciona els pèndols}
+
+Hi ha un detall de l'estat fonamental que m'ha semblat interessant. En coordenades normals, el buit és un producte de gaussianes, una per mode: $\Psi_0\propto\exp\!\bigl(-\sum_k\omega_kq_k^2/2\hbar\bigr)$. Si el reescrivim en termes dels angles amb $\mathbf q=U^{-1}\vth$, obtenim
+\begin{equation}
+\Psi_0(\vth)=\left(\frac{\det G}{(\pi\hbar)^N}\right)^{1/4}\exp\!\left(-\frac{\vth^TG\,\vth}{2\hbar}\right),\qquad G=U^{-T}\,\Omega\,U^{-1}.
+\end{equation}
+La matriu $G$ no és diagonal, de manera que l'estat fonamental \emph{no} és un producte de funcions de cada angle per separat. Fins i tot sense cap excitació, les fluctuacions quàntiques dels diferents braços estan correlacionades: el buit «sap» que els pèndols estan lligats entre ells.
+
+% ==========================================================
+\section{Del sistema discret al model continu}\label{sec:continu}
+% ==========================================================
+
+Fins aquí la cadena té un nombre finit de pèndols. Ara volem veure què passa quan en posem molts, cada cop més curts i lleugers, mantenint fixes la longitud total i la massa per unitat de longitud. A primera vista, el problema és que en les coordenades $\theta_i$ la matriu de massa és plena i no queda clar com «fer el límit». La clau és canviar de coordenades.
+
+\subsection{Coordenades cartesianes: l'acoblament canvia de lloc}
+
+En l'aproximació harmònica, $x_k\simeq l\sum_{i\le k}\theta_i$, i per tant cada angle és la diferència entre dues posicions consecutives:
+\begin{equation}
+\theta_i\simeq\frac{x_i-x_{i-1}}{l},\qquad x_0\equiv0 .
+\end{equation}
+Escrivim el lagrangià~\eqref{eq:L_harm} en aquestes variables. L'energia cinètica és simplement $\frac12m\sum_k\dot x_k^2$ (les velocitats verticals són de segon ordre), i en l'energia potencial apareix el factor $(N-i+1)mg$, que ja hem vist que és la tensió del braç $i$:
+\begin{equation}
+\mathcal L\simeq\sum_{k=1}^{N}\frac12m\,\dot x_k^2-\sum_{i=1}^{N}\frac12\,\tau_i\,l\left(\frac{x_i-x_{i-1}}{l}\right)^{\!2},
+\qquad \tau_i=(N-i+1)\,mg .
+\label{eq:L_cart}
+\end{equation}
+Ara la matriu de massa és diagonal ($m$ vegades la identitat) i la de rigidesa és tridiagonal. L'acoblament no ha desaparegut: ha passat de l'energia cinètica a l'energia potencial. Cada massa només està lligada a les seves veïnes a través de la tensió dels dos braços que la toquen. Aquesta forma ja és la d'una corda discretitzada.
+
+\begin{nota}[title={Comprovació.}]
+Els dos lagrangians, \eqref{eq:L_harm} i \eqref{eq:L_cart}, són el mateix escrit en coordenades diferents, i per tant han de donar el mateix espectre. Ho he comprovat numèricament diagonalitzant les dues parelles de matrius per a diversos valors de $N$: les freqüències coincideixen fins a la precisió de la màquina.
+\end{nota}
+
+\subsection{El límit \texorpdfstring{$N\to\infty$}{N → ∞}}
+
+Fem ara el límit continu. Definim
+\begin{equation}
+L=Nl,\qquad \lambda=\frac{m}{l},\qquad y_i=il,
+\end{equation}
+i fem $N\to\infty$ i $l\to0$ amb $L$ i $\lambda$ fixos. Les substitucions són
+\begin{gather}
+x_k(t)\to x(y,t),\qquad \frac{x_i-x_{i-1}}{l}\to\frac{\partial x}{\partial y},\nonumber\\
+\tau_i=\lambda g\,(L-y_{i-1})\to\tau(y)=\lambda g\,(L-y),\qquad
+\sum_k l\,(\cdots)\to\int_0^L(\cdots)\,\dd y .
+\end{gather}
+Amb $m=\lambda l$, el lagrangià~\eqref{eq:L_cart} es converteix en
+\begin{equation}
+\mathcal L=\int_0^L\frac12\left[\lambda\left(\frac{\partial x}{\partial t}\right)^{\!2}-\lambda g\,(L-y)\left(\frac{\partial x}{\partial y}\right)^{\!2}\right]\dd y .
+\label{eq:L_continu}
+\end{equation}
+Aquest és el lagrangià d'una corda penjada. La tensió $\tau(y)=\lambda g(L-y)$ és el pes del tros de corda que queda per sota de $y$: màxima al punt de suspensió i nul·la a l'extrem lliure.
+
+És important entendre d'on surt el terme potencial. No és energia elàstica (la corda és inextensible), sinó \emph{gravitatòria}: quan un tros de corda s'inclina un angle petit, la part de sota puja una mica, i el treball necessari per fer-la pujar és el que expressa $\frac12\tau(\partial_yx)^2$.
+
+\subsection{Comprovació numèrica de la convergència}
+
+L'argument anterior és formal, així que val la pena comprovar-lo. He calculat numèricament les freqüències de la cadena discreta resolent $\det(K-\omega^2M)=0$ per a diversos valors de $N$, amb $L=Nl$ fixa, i les he comparat amb les freqüències de la corda contínua que obtindrem a la secció~\ref{sec:corda}, $\omega_n=\frac{\alpha_n}{2}\sqrt{g/L}$. El resultat és a la taula~\ref{tab:conv} i a la figura~\ref{fig:conv}.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{r ccc}
+\toprule
+$N$ & $\omega_1\sqrt{L/g}$ & $\omega_2\sqrt{L/g}$ & $\omega_3\sqrt{L/g}$ \\
+\midrule
+1   & 1,00000 & --      & --      \\
+2   & 1,08239 & 2,61313 & --      \\
+3   & 1,11684 & 2,62352 & 4,34394 \\
+5   & 1,14796 & 2,65839 & 4,24053 \\
+10  & 1,17385 & 2,70084 & 4,25246 \\
+20  & 1,18777 & 2,72810 & 4,28155 \\
+50  & 1,19646 & 2,74666 & 4,30667 \\
+100 & 1,19942 & 2,75325 & 4,31641 \\
+200 & 1,20091 & 2,75662 & 4,32155 \\
+\midrule
+\rowcolor{blauMitja!8}
+$\infty$ (Bessel, $\alpha_n/2$) & 1,20241 & 2,76004 & 4,32686 \\
+\bottomrule
+\end{tabular}
+\caption{Freqüències adimensionals dels tres primers modes de la cadena de $N$ pèndols, amb longitud total $L=Nl$ fixa, comparades amb el límit continu. Els casos $N=1$ i $N=2$ reprodueixen $\omega=\sqrt{g/l}$ i $\omega_\pm=\sqrt{(g/l)(2\pm\sqrt2)}$ de la secció~\ref{sec:modes}.}
+\label{tab:conv}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.4cm,
+  xmode=log, xmin=0.85, xmax=120,
+  ymin=0.8, ymax=4.75,
+  xlabel={nombre de pèndols $N$},
+  ylabel={$\omega_n\sqrt{L/g}$},
+  log ticks with fixed point,
+  xtick={1,2,5,10,20,50,100},
+  legend pos=south east, legend cell align=left,
+]
+\addplot[blauFosc,only marks,mark=*,mark size=1.5pt] table[x=N,y=w1]{figures/conv.dat};
+\addplot[ocre,only marks,mark=square*,mark size=1.4pt] table[x=N,y=w2]{figures/conv.dat};
+\addplot[vermellos,only marks,mark=triangle*,mark size=1.8pt] table[x=N,y=w3]{figures/conv.dat};
+\addplot[blauFosc,dashed,domain=0.85:120] {1.20241};
+\addplot[ocre,dashed,domain=0.85:120] {2.76004};
+\addplot[vermellos,dashed,domain=0.85:120] {4.32686};
+\legend{$n=1$,$n=2$,$n=3$,límit continu $\alpha_n/2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Convergència de les freqüències de la cadena discreta (punts) cap a les freqüències de Bessel de la corda contínua (línies discontínues). Per al mode fonamental, l'error relatiu decreix aproximadament com $1/N$.}
+\label{fig:conv}
+\end{figure}
+
+Es veu clarament que les freqüències convergeixen, i que ho fan més lentament com més alt és el mode. Això té sentit: un mode alt té més nodes, i per resoldre'l bé calen més pèndols per longitud d'ona. Per a qualsevol $N$ finit, només els modes amb longitud d'ona molt més gran que $l$ estan ben descrits pel continu. Aquesta observació és exactament la que ens caldrà a la secció~\ref{sec:malson}.
+
+% ==========================================================
+\section{La corda penjada clàssica}\label{sec:corda}
+% ==========================================================
+
+A partir d'aquí oblidem la cadena i treballem directament amb el camp $x(y,t)$. Suposem $|\partial_yx|\ll1$ (pendents petits).
+
+\subsection{Energies de la corda, directament}
+
+Com a comprovació, construïm també les energies directament sobre la corda, sense passar per la cadena. La tensió a la posició $y$ és el pes de la corda que hi ha per sota,
+\begin{equation}
+\tau(y)=\lambda g(L-y),
+\end{equation}
+màxima a $y=0$ i nul·la a l'extrem lliure $y=L$. La massa d'un element infinitesimal de corda és
+\begin{equation}
+\dd m=\lambda\,\dd y,
+\end{equation}
+de manera que la seva energia cinètica és
+\begin{equation}
+\dd T=\frac12\,\lambda\left(\frac{\partial x}{\partial t}\right)^{\!2}\dd y
+\quad\Longrightarrow\quad
+T=\frac12\int_0^L\lambda\left(\frac{\partial x}{\partial t}\right)^{\!2}\dd y .
+\end{equation}
+En l'aproximació lineal, l'energia potencial gravitatòria associada a la inclinació és
+\begin{equation}
+V=\frac12\int_0^L\lambda g(L-y)\left(\frac{\partial x}{\partial y}\right)^{\!2}\dd y ,
+\end{equation}
+i el lagrangià $\mathcal L=T-V$ coincideix exactament amb~\eqref{eq:L_continu}, com havia de ser.
+
+\subsection{Equació de moviment i condicions de contorn}
+
+Escrivim el lagrangià~\eqref{eq:L_continu} com $\mathcal L=\int_0^L\mathscr L\,\dd y$, amb la densitat lagrangiana
+\begin{equation}
+\mathscr L=\frac{\lambda}{2}\left[\left(\frac{\partial x}{\partial t}\right)^{\!2}-g(L-y)\left(\frac{\partial x}{\partial y}\right)^{\!2}\right].
+\end{equation}
+L'equació d'Euler--Lagrange per a un camp,
+$\partial_t\bigl(\partial\mathscr L/\partial(\partial_tx)\bigr)+\partial_y\bigl(\partial\mathscr L/\partial(\partial_yx)\bigr)-\partial\mathscr L/\partial x=0$,
+dona
+\begin{equation}
+\lambda\frac{\partial^2x}{\partial t^2}=\frac{\partial}{\partial y}\left[\lambda g(L-y)\frac{\partial x}{\partial y}\right],
+\end{equation}
+i, com que $\lambda$ és constant,
+\begin{resultat}[title={Equació de la corda penjada}]
+\begin{equation}
+\frac{\partial^2x}{\partial t^2}=g\,\frac{\partial}{\partial y}\left[(L-y)\frac{\partial x}{\partial y}\right].
+\label{eq:corda}
+\end{equation}
+\end{resultat}
+Comparada amb l'equació d'ones habitual, aquí la velocitat local de les ones, $c(y)=\sqrt{\tau/\lambda}=\sqrt{g(L-y)}$, depèn de la posició: les ones van ràpid a dalt i s'alenteixen fins a aturar-se a l'extrem lliure.
+
+Les condicions de contorn són
+\begin{equation}
+x(0,t)=0,\qquad \lim_{y\to L^-}\tau(y)\,\frac{\partial x}{\partial y}=0 .
+\end{equation}
+La primera diu que l'extrem de dalt està fix. La segona és la condició natural d'un extrem lliure: la força transversal que hi actua, $\tau\,\partial_yx$, ha de ser nul·la. Com que $\tau(L)=0$, aquesta condició es compleix automàticament per a qualsevol solució que tingui $\partial_yx$ finit a $y=L$. En la pràctica, doncs, el que imposem és que la solució sigui \emph{regular} a l'extrem lliure.
+
+\subsection{Modes normals i funcions de Bessel}
+
+Busquem solucions de la forma $x(y,t)=\phi(y)\cos(\omega t)$. Substituint a~\eqref{eq:corda},
+\begin{equation}
+-\frac{\dd}{\dd y}\left[\lambda g(L-y)\frac{\dd\phi}{\dd y}\right]=\lambda\,\omega^2\,\phi .
+\label{eq:SL}
+\end{equation}
+Per resoldre-la, mesurem primer la distància des de l'extrem lliure, $u=L-y$, i després introduïm la variable
+\begin{equation}
+z=2\omega\sqrt{\frac{u}{g}}=2\omega\sqrt{\frac{L-y}{g}} .
+\end{equation}
+Amb $u=gz^2/(4\omega^2)$ tenim $\frac{\dd}{\dd u}=\frac{2\omega^2}{gz}\frac{\dd}{\dd z}$ i $u\frac{\dd\phi}{\dd u}=\frac z2\frac{\dd\phi}{\dd z}$. L'equació~\eqref{eq:SL}, que en la variable $u$ s'escriu $g\frac{\dd}{\dd u}\bigl(u\frac{\dd\phi}{\dd u}\bigr)+\omega^2\phi=0$, es converteix en
+\begin{equation}
+\frac{\dd^2\phi}{\dd z^2}+\frac1z\frac{\dd\phi}{\dd z}+\phi=0,
+\end{equation}
+que és l'\textbf{equació de Bessel d'ordre zero}: és exactament el que va trobar Bernoulli, tot i que ell no li posava aquest nom. La solució general és $\phi=c_1J_0(z)+c_2Y_0(z)$. La funció de segona espècie $Y_0$ divergeix logarítmicament quan $z\to0$, és a dir, a l'extrem lliure, i per tant la condició de regularitat obliga a prendre $c_2=0$.
+
+La condició a l'extrem fix, $\phi(0)=0$, fixa les freqüències. A $y=0$ tenim $z=2\omega\sqrt{L/g}$, de manera que cal $J_0\bigl(2\omega\sqrt{L/g}\bigr)=0$. Si $\alpha_n$ és l'$n$-èsim zero positiu de $J_0$ ($\alpha_1\simeq2{,}405$, $\alpha_2\simeq5{,}520$, $\alpha_3\simeq8{,}654$, \dots~\cite{dlmf}):
+
+\begin{resultat}[title={Modes de la corda penjada}]
+\begin{equation}
+\omega_n=\frac{\alpha_n}{2}\sqrt{\frac gL},\qquad
+\phi_n(y)\propto J_0\!\left(\alpha_n\sqrt{\frac{L-y}{L}}\right),\qquad J_0(\alpha_n)=0 .
+\label{eq:bessel}
+\end{equation}
+\end{resultat}
+
+Dues observacions. Primera: les freqüències no estan en proporció entera ($\omega_2/\omega_1\simeq2{,}295$, $\omega_3/\omega_1\simeq3{,}598$), i per això una corda penjada no «sona» harmònicament com una corda de guitarra. Segona: per a $n$ gran, $\alpha_n\simeq(n-\tfrac14)\pi$~\cite{dlmf}, de manera que les freqüències creixen aproximadament de manera lineal amb $n$. Aquest detall serà important més endavant.
+
+\subsection{Ortogonalitat i normalització}
+
+L'equació~\eqref{eq:SL} és un problema de Sturm--Liouville amb $p(y)=\lambda g(L-y)$ i pes $\lambda$. Multiplicant l'equació del mode $n$ per $\phi_m$ i integrant entre $0$ i $L$,
+\begin{equation}
+-\int_0^L\phi_m\,\frac{\dd}{\dd y}\Bigl[\lambda g(L-y)\phi_n'\Bigr]\dd y=\lambda\omega_n^2\int_0^L\phi_m\phi_n\,\dd y ,
+\end{equation}
+i integrant per parts el costat esquerre,
+\begin{equation}
+-\Bigl[\phi_m\,\lambda g(L-y)\phi_n'\Bigr]_0^L+\int_0^L\lambda g(L-y)\,\phi_m'\phi_n'\,\dd y=\lambda\omega_n^2\int_0^L\phi_m\phi_n\,\dd y .
+\label{eq:parts}
+\end{equation}
+El terme de frontera s'anul·la als dos extrems: a $y=0$ perquè $\phi_m(0)=0$, i a $y=L$ perquè $(L-y)\to0$ i les solucions són regulars. El costat esquerre és simètric en $n$ i $m$; si intercanviem $n\leftrightarrow m$ i restem, obtenim $(\omega_n^2-\omega_m^2)\int_0^L\lambda\phi_m\phi_n\,\dd y=0$. Com que els $\alpha_n$ són diferents, els modes són ortogonals amb el pes $\lambda$.
+
+Igual que en el cas discret ($U^TMU=I$), triem la \textbf{normalització de massa unitat}:
+\begin{equation}
+\int_0^L\lambda\,\phi_n(y)\,\phi_m(y)\,\dd y=\delta_{nm}.
+\label{eq:norm}
+\end{equation}
+Per calcular la constant, canviem de variable $s=\sqrt{(L-y)/L}$, amb $\dd y=-2Ls\,\dd s$:
+\begin{equation}
+\int_0^LJ_0^2\!\left(\alpha_n\sqrt{\tfrac{L-y}{L}}\right)\dd y=2L\int_0^1 s\,J_0^2(\alpha_ns)\,\dd s=L\,J_1^2(\alpha_n),
+\end{equation}
+on a l'últim pas hem fet servir la integral coneguda $\int_0^1sJ_0^2(\alpha s)\,\dd s=\frac12\bigl[J_0^2(\alpha)+J_1^2(\alpha)\bigr]$~\cite{dlmf} i que $J_0(\alpha_n)=0$. Per tant:
+\begin{resultat}[title={Funcions pròpies normalitzades}]
+\begin{equation}
+\phi_n(y)=\frac{1}{\sqrt{\lambda L}\,|J_1(\alpha_n)|}\;J_0\!\left(\alpha_n\sqrt{\frac{L-y}{L}}\right).
+\label{eq:phi_norm}
+\end{equation}
+\end{resultat}
+Amb aquesta normalització, l'equació~\eqref{eq:parts} dona a més
+\begin{equation}
+\int_0^L\lambda g(L-y)\,\phi_n'(y)\,\phi_m'(y)\,\dd y=\omega_n^2\,\delta_{nm},
+\label{eq:ortho_deriv}
+\end{equation}
+que és l'equivalent continu de $U^TKU=\Omega^2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=4 by 1, horizontal sep=0.45cm, y descriptions at=edge left},
+  width=0.31\textwidth, height=7.6cm,
+  y dir=reverse, ymin=0, ymax=1,
+  xmin=-3.4, xmax=3.4,
+  xtick={-2,0,2},
+  ylabel={$y/L$},
+  xlabel={$\sqrt{\lambda L}\,\phi_n$},
+  grid=major, grid style={grisSuau!20},
+]
+\nextgroupplot[title={\small $n=1$}, title style={yshift=-3pt}]
+  \addplot[blauFosc,thick] table[x=m1,y=eta]{figures/modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d1,y=eta]{figures/modesN12.dat};
+\nextgroupplot[title={\small $n=2$}, title style={yshift=-3pt}]
+  \addplot[blauFosc,thick] table[x=m2,y=eta]{figures/modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d2,y=eta]{figures/modesN12.dat};
+\nextgroupplot[title={\small $n=3$}, title style={yshift=-3pt}]
+  \addplot[blauFosc,thick] table[x=m3,y=eta]{figures/modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d3,y=eta]{figures/modesN12.dat};
+\nextgroupplot[title={\small $n=4$}, title style={yshift=-3pt}]
+  \addplot[blauFosc,thick] table[x=m4,y=eta]{figures/modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d4,y=eta]{figures/modesN12.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Els quatre primers modes normals de la corda penjada, normalitzats segons~\eqref{eq:norm} (línies) i dibuixats amb l'eix $y$ cap avall, com la corda real. Els punts són els modes de la cadena discreta amb $N=12$ pèndols en coordenades cartesianes, amb la normalització equivalent. L'amplitud creix cap a l'extrem lliure i que els nodes s'hi amunteguen.}
+\label{fig:modes}
+\end{figure}
+
+La figura~\ref{fig:modes} mostra els primers modes. Hi ha dues coses que es veuen a simple vista i que no passen en una corda de guitarra: l'amplitud és més gran a l'extrem lliure (allà la corda està poc tensa i es mou fàcilment) i els nodes no estan equiespaiats, sinó que s'amunteguen cap a baix, on les ones són més lentes. També s'hi veu que una cadena de només 12 pèndols ja reprodueix molt bé els primers modes.
+
+% ==========================================================
+\section{Hamiltonià clàssic del camp}\label{sec:Hcamp}
+% ==========================================================
+
+Abans de quantitzar, escrivim l'hamiltonià de dues maneres: en termes del camp i en termes dels modes.
+
+\subsection{Forma de camp}
+
+La densitat de moment canònic és
+\begin{equation}
+\Pi(y,t)=\frac{\partial\mathscr L}{\partial(\partial_tx)}=\lambda\,\frac{\partial x}{\partial t},
+\end{equation}
+i la transformació de Legendre per a un camp dona
+\begin{equation}
+H=\int_0^L\bigl(\Pi\,\partial_tx-\mathscr L\bigr)\dd y=\int_0^L\left[\frac{\Pi^2}{2\lambda}+\frac{\lambda g(L-y)}{2}\left(\frac{\partial x}{\partial y}\right)^{\!2}\right]\dd y .
+\label{eq:H_camp}
+\end{equation}
+El primer terme és l'energia cinètica i el segon l'energia potencial gravitatòria associada a la inclinació.
+
+\subsection{Forma modal}
+
+Les funcions $\phi_n$ formen una base completa, així que podem desenvolupar el camp com
+\begin{equation}
+x(y,t)=\sum_{n=1}^{\infty}q_n(t)\,\phi_n(y),\qquad
+q_n(t)=\int_0^L\lambda\,\phi_n(y)\,x(y,t)\,\dd y .
+\label{eq:x_modes}
+\end{equation}
+Substituint a l'energia cinètica i fent servir~\eqref{eq:norm},
+\begin{align}
+T&=\frac12\int_0^L\lambda\left(\sum_n\dot q_n\phi_n\right)^{\!2}\dd y\nonumber\\
+&=\frac12\sum_{n,m}\dot q_n\dot q_m\int_0^L\lambda\phi_n\phi_m\,\dd y\nonumber\\
+&=\frac12\sum_{n,m}\dot q_n\dot q_m\,\delta_{nm}=\frac12\sum_n\dot q_n^2 
+\end{align}
+i a l'energia potencial, fent servir~\eqref{eq:ortho_deriv},
+\begin{align}
+V&=\frac12\int_0^L\lambda g(L-y)\left(\sum_nq_n\phi_n'\right)^{\!2}\dd y\nonumber\\
+&=\frac12\sum_{n,m}q_nq_m\int_0^L\lambda g(L-y)\,\phi_n'\phi_m'\,\dd y\nonumber\\
+&=\frac12\sum_{n,m}q_nq_m\,\omega_n^2\delta_{nm}=\frac12\sum_n\omega_n^2q_n^2 .
+\end{align}
+El lagrangià queda diagonal, $\mathcal L=\frac12\sum_n(\dot q_n^2-\omega_n^2q_n^2)$, el moment conjugat de cada mode és $p_n=\partial\mathcal L/\partial\dot q_n=\dot q_n$, i
+\begin{resultat}[title={Hamiltonià de la corda en modes normals}]
+\begin{equation}
+H=\frac12\sum_{n=1}^{\infty}\left(p_n^2+\omega_n^2q_n^2\right).
+\label{eq:H_corda_modes}
+\end{equation}
+\end{resultat}
+És exactament la mateixa estructura que~\eqref{eq:H_modes}, ara amb infinits modes. Tot el que hem après de la cadena es pot aprofitar.
+
+% ==========================================================
+\section{Quantització del camp}\label{sec:qcamp}
+% ==========================================================
+
+\subsection{Quantització modal}
+
+Promovem les coordenades i els moments modals a operadors, amb les relacions canòniques
+\begin{equation}
+[\hat q_n,\hat q_m]=0,\qquad [\hat p_n,\hat p_m]=0,\qquad [\hat q_n,\hat p_m]=\ii\hbar\,\delta_{nm}.
+\end{equation}
+L'hamiltonià quantitzat és
+\begin{equation}
+\hat H=\frac12\sum_n\left(\hat p_n^2+\omega_n^2\hat q_n^2\right).
+\end{equation}
+Per a cada mode definim, igual que a la secció~\ref{sec:escala}, els operadors d'aniquilació i de creació
+\begin{align}
+\hat a_n&=\sqrt{\frac{\omega_n}{2\hbar}}\,\hat q_n+\frac{\ii}{\sqrt{2\hbar\omega_n}}\,\hat p_n,\\
+\hat a_n^\dagger&=\sqrt{\frac{\omega_n}{2\hbar}}\,\hat q_n-\frac{\ii}{\sqrt{2\hbar\omega_n}}\,\hat p_n,
+\end{align}
+que satisfan
+\begin{equation}
+[\hat a_n,\hat a_m^\dagger]=\delta_{nm},\qquad [\hat a_n,\hat a_m]=[\hat a_n^\dagger,\hat a_m^\dagger]=0 .
+\end{equation}
+Les coordenades i els moments s'expressen com
+\begin{align}
+\hat q_n&=\sqrt{\frac{\hbar}{2\omega_n}}\left(\hat a_n+\hat a_n^\dagger\right),\\
+\hat p_n&=-\ii\sqrt{\frac{\hbar\omega_n}{2}}\left(\hat a_n-\hat a_n^\dagger\right).
+\end{align}
+Substituint-los a l'hamiltonià, aquest es converteix en
+\begin{equation}
+\hat H=\sum_{n=1}^{\infty}\hbar\omega_n\left(\hat a_n^\dagger\hat a_n+\frac12\right)=\sum_{n=1}^{\infty}\hbar\omega_n\left(\hat N_n+\frac12\right).
+\end{equation}
+Els estats de Fock $|n_1,n_2,\dots\rangle$, amb $\hat N_k|n_1,n_2,\dots\rangle=n_k|n_1,n_2,\dots\rangle$, tenen energia
+\begin{equation}
+E=\sum_{k=1}^{\infty}\hbar\omega_k\left(n_k+\frac12\right).
+\end{equation}
+Cada quàntum $\hbar\omega_n$ és un fonó de la corda.
+
+\subsection{Relacions de commutació del camp}
+
+Amb~\eqref{eq:x_modes} i $\hat\Pi=\lambda\,\partial_t\hat x=\lambda\sum_m\phi_m\hat p_m$, els operadors de camp són
+\begin{equation}
+\hat x(y,t)=\sum_n\phi_n(y)\,\hat q_n(t),\qquad \hat\Pi(y,t)=\lambda\sum_m\phi_m(y)\,\hat p_m(t).
+\end{equation}
+Calculem el commutador a temps iguals:
+\begin{equation}
+[\hat x(y,t),\hat\Pi(y',t)]=\lambda\sum_{n,m}\phi_n(y)\phi_m(y')\,[\hat q_n,\hat p_m]=\ii\hbar\,\lambda\sum_n\phi_n(y)\phi_n(y').
+\end{equation}
+(Aquí hem fet servir que, amb la normalització de massa unitat~\eqref{eq:norm}, les coordenades modals i els seus moments satisfan $[\hat q_n,\hat p_m]=\ii\hbar\delta_{nm}$.) Ara fem servir que les $\phi_n$ formen un conjunt complet amb pes $\lambda$. La relació de completesa corresponent, en el sentit de distribucions, és
+\begin{equation}
+\lambda\sum_{n=1}^{\infty}\phi_n(y)\,\phi_n(y')=\delta(y-y'),
+\end{equation}
+i per tant
+\begin{resultat}[title={Relacions canòniques del camp}]
+\begin{equation}
+[\hat x(y,t),\hat\Pi(y',t)]=\ii\hbar\,\delta(y-y'),\qquad
+[\hat x(y,t),\hat x(y',t)]=[\hat\Pi(y,t),\hat\Pi(y',t)]=0 .
+\end{equation}
+\end{resultat}
+Els dos commutadors nuls surten directament de $[\hat q_n,\hat q_m]=[\hat p_n,\hat p_m]=0$. Si la suma es trunca a un nombre finit de modes, la delta queda substituïda per un nucli que s'hi assembla però que té una amplada finita. La delta exacta només apareix amb la base completa, i aquí ja comença a treure el cap el problema de les escales petites.
+
+% ==========================================================
+\section{L'operador de desplaçament i la seva evolució}\label{sec:desplacament}
+% ==========================================================
+
+\subsection{Equacions de Heisenberg}
+
+En la representació de Heisenberg, un operador sense dependència temporal explícita evoluciona segons $\ii\hbar\,\dd\hat A/\dd t=[\hat A,\hat H]$. Per a cada mode, amb $[\hat q_n,\hat p_m]=\ii\hbar\delta_{nm}$,
+\begin{equation}
+\frac{\dd\hat q_n}{\dd t}=\frac{1}{\ii\hbar}[\hat q_n,\hat H]=\hat p_n,\qquad
+\frac{\dd\hat p_n}{\dd t}=\frac{1}{\ii\hbar}[\hat p_n,\hat H]=-\omega_n^2\hat q_n,
+\end{equation}
+és a dir, $\ddot{\hat q}_n+\omega_n^2\hat q_n=0$, amb solució
+\begin{equation}
+\hat q_n(t)=\hat q_n(0)\cos\omega_nt+\frac{\hat p_n(0)}{\omega_n}\sin\omega_nt,\qquad
+\hat p_n(t)=\hat p_n(0)\cos\omega_nt-\omega_n\hat q_n(0)\sin\omega_nt .
+\end{equation}
+En termes dels operadors d'escala, això és simplement
+\begin{equation}
+\hat a_n(t)=\hat a_n\,e^{-\ii\omega_nt},\qquad \hat a_n^\dagger(t)=\hat a_n^\dagger\,e^{\ii\omega_nt},
+\end{equation}
+on $\hat a_n\equiv\hat a_n(0)$. Com que cada $\phi_n$ satisfà~\eqref{eq:SL}, el camp $\hat x=\sum_n\phi_n\hat q_n$ compleix la mateixa equació que la corda clàssica,
+\begin{equation}
+\frac{\partial^2\hat x}{\partial t^2}=g\,\frac{\partial}{\partial y}\left[(L-y)\frac{\partial\hat x}{\partial y}\right],
+\end{equation}
+ara com a equació entre operadors. Això passa perquè el model és lineal: la mecànica quàntica no canvia la forma de l'equació, sinó el significat de $\hat x$.
+
+\subsection{L'operador de desplaçament}
+
+Substituint $\hat q_n(t)=\sqrt{\hbar/2\omega_n}\,\bigl(\hat a_ne^{-\ii\omega_nt}+\hat a_n^\dagger e^{\ii\omega_nt}\bigr)$ a l'expansió $\hat x=\sum_n\phi_n\hat q_n$,
+\begin{equation}
+\hat x(y,t)=\sum_{n=1}^{\infty}\phi_n(y)\sqrt{\frac{\hbar}{2\omega_n}}\left[\hat a_n\,e^{-\ii\omega_nt}+\hat a_n^\dagger\,e^{\ii\omega_nt}\right],
+\end{equation}
+i substituint-hi les funcions pròpies normalitzades~\eqref{eq:phi_norm}, arribem al resultat central del treball:
+
+\begin{resultat}[title={Operador de desplaçament de la corda penjada}]
+\begin{equation}
+\hat x(y,t)=\sum_{n=1}^{\infty}\sqrt{\frac{\hbar}{2\omega_n}}\;
+\frac{J_0\!\left(\alpha_n\sqrt{\dfrac{L-y}{L}}\right)}{\sqrt{\lambda L}\,|J_1(\alpha_n)|}
+\left[\hat a_n\,e^{-\ii\omega_nt}+\hat a_n^\dagger\,e^{\ii\omega_nt}\right],
+\qquad \omega_n=\frac{\alpha_n}{2}\sqrt{\frac gL}.
+\label{eq:x_op}
+\end{equation}
+\end{resultat}
+
+Cada mode hi contribueix amb la seva forma espacial $\phi_n(y)$, la seva freqüència $\omega_n$ i una amplitud característica $\sqrt{\hbar/2\omega_n}$. El camp no és una sola coordenada quàntica, sinó una superposició de tots els modes de la corda.
+
+\subsection{Què prediu l'operador? Estats i valors esperats}
+
+En el problema clàssic, unes condicions inicials $x(y,0)=x_0(y)$ i $\partial_tx(y,0)=v_0(y)$ determinen les amplituds modals inicials per projecció:
+\begin{align}
+q_n(0)&=\int_0^L\lambda\,\phi_n(y)\,x_0(y)\,\dd y,\\
+p_n(0)&=\int_0^L\phi_n(y)\,\Pi_0(y)\,\dd y=\int_0^L\lambda\,\phi_n(y)\,v_0(y)\,\dd y,
+\end{align}
+on $\Pi_0(y)=\lambda v_0(y)$. En la teoria quàntica, en canvi, $\hat q_n$ i $\hat p_n$ són operadors.
+
+L'operador~\eqref{eq:x_op}, per si sol, no diu com es mou la corda: cal especificar l'estat $|\Psi\rangle$. El que es mesura són valors esperats, com ara
+\begin{equation}
+\langle\hat x(y,t)\rangle_\Psi=\sum_n\phi_n(y)\,\langle\hat q_n(t)\rangle_\Psi .
+\end{equation}
+Si volem que el perfil mitjà inicial reprodueixi unes condicions clàssiques $x(y,0)=x_0(y)$ i $\partial_tx(y,0)=v_0(y)$, l'estat ha de tenir les amplituds mitjanes
+\begin{equation}
+\langle\hat q_n(0)\rangle_\Psi=\int_0^L\lambda\,\phi_n\,x_0\,\dd y,\qquad
+\langle\hat p_n(0)\rangle_\Psi=\int_0^L\lambda\,\phi_n\,v_0\,\dd y,
+\end{equation}
+que són les mateixes projeccions que es farien en el problema clàssic.
+
+\paragraph{Estats de Fock.} Un estat amb un nombre definit de fonons té $\langle\hat a_n\rangle=0$, i per tant $\langle\hat x(y,t)\rangle=0$. Tot i tenir energia, la corda no té cap desplaçament mitjà: l'energia està repartida sense fase definida. Un estat de Fock no s'assembla gens a una corda oscil·lant clàssica.
+
+\paragraph{Estats coherents.} L'estat que sí que s'hi assembla és l'estat coherent, definit per $\hat a_n|\beta_n\rangle=\beta_n|\beta_n\rangle$~\cite{cohen}. Considerem la corda amb el mode $n$ en un estat coherent i tots els altres en el buit, $|\Psi\rangle=|\beta_n\rangle\otimes|0\rangle_{\text{resta}}$. Els altres modes no contribueixen al valor mitjà (de manera exacta, no és cap aproximació), i amb $\beta_n=|\beta_n|e^{\ii\varphi_n}$,
+\begin{equation}
+\langle\hat x(y,t)\rangle=\phi_n(y)\sqrt{\frac{\hbar}{2\omega_n}}\left(\beta_ne^{-\ii\omega_nt}+\beta_n^*e^{\ii\omega_nt}\right)
+=\phi_n(y)\sqrt{\frac{2\hbar}{\omega_n}}\,|\beta_n|\cos(\omega_nt-\varphi_n).
+\end{equation}
+És exactament una oscil·lació clàssica del mode $n$: forma $\phi_n(y)$, freqüència $\omega_n$ i amplitud proporcional a $|\beta_n|$. A més, la dispersió al voltant d'aquest valor mitjà és la mateixa que en el buit, perquè un estat coherent és el buit desplaçat. Per a una corda que vibra amb diversos modes alhora n'hi ha prou amb prendre un producte d'estats coherents, un per mode.
+
+\paragraph{El buit.} A l'estat fonamental, $\hat a_n|0\rangle=0$ per a tots els modes i $\langle0|\hat x(y,t)|0\rangle=0$. Però que el desplaçament mitjà sigui zero no vol dir que la corda estigui quieta: la dispersió $\langle0|\hat x^2|0\rangle$ no és zero. I aquí és on comença el malson.
+
+% ==========================================================
+\section{El malson: punt zero i límits del model continu}\label{sec:malson}
+% ==========================================================
+
+\subsection{L'energia de punt zero divergeix}
+
+L'energia d'un estat de Fock es pot separar en dues parts:
+\begin{equation}
+E=E_{\mathrm{exc}}+E_0,\qquad E_{\mathrm{exc}}=\sum_k\hbar\omega_k\,n_k,\qquad E_0=\frac12\sum_k\hbar\omega_k .
+\end{equation}
+A la cadena de $N$ pèndols, $E_0$ és una suma finita i no hi ha cap problema. Però a la corda hi ha infinits modes, i com que $\alpha_n\simeq(n-\tfrac14)\pi$, les freqüències creixen linealment amb $n$:
+\begin{equation}
+E_0=\frac{\hbar}{4}\sqrt{\frac gL}\sum_{n=1}^{\infty}\alpha_n\simeq\frac{\pi\hbar}{4}\sqrt{\frac gL}\sum_{n=1}^{\infty}\left(n-\tfrac14\right)=\infty .
+\end{equation}
+Una corda que penja tranquil·lament del sostre tindria una energia de punt zero infinita.
+
+Evidentment, això no vol dir que una corda real contingui una energia infinita. Vol dir que hem fet servir el model continu fora del seu domini. La taula~\ref{tab:conv} i la figura~\ref{fig:conv} ja ens ho deien: el continu només descriu bé els modes amb longitud d'ona molt més gran que la mida dels constituents. Una corda real està feta d'àtoms; té un nombre finit de graus de llibertat i, per tant, un nombre finit de modes. La manera més directa d'expressar-ho és introduir un tall $N_{\max}$:
+\begin{equation}
+E_0(N_{\max})=\frac12\sum_{n=1}^{N_{\max}}\hbar\omega_n\simeq\frac{\pi\hbar}{8}\sqrt{\frac gL}\,N_{\max}^2 ,
+\end{equation}
+que és finita per a qualsevol $N_{\max}$ i només divergeix en el límit ideal $N_{\max}\to\infty$. De fet, la cadena de pèndols amb què hem començat \emph{és} aquest tall: un model amb $N$ graus de llibertat té exactament $N$ modes.
+
+Per a un estat general, l'energia esperada s'escriu formalment com
+\begin{equation}
+\langle\hat H\rangle=\sum_n\hbar\omega_n\left(\langle\hat N_n\rangle+\frac12\right),
+\end{equation}
+que només té sentit si la suma convergeix o si s'ha especificat un tall. Per a les energies que es mesuren, en general, això no és cap problema: les diferències d'energia entre estats amb el mateix buit no depenen de $E_0$,
+\begin{equation}
+\Delta E=\sum_n\hbar\omega_n\,\Delta\langle\hat N_n\rangle ,
+\end{equation}
+i es pot treballar directament amb l'hamiltonià \emph{normalment ordenat}~\cite{peskin}, en què tots els $\hat a^\dagger$ es posen a l'esquerra dels $\hat a$:
+\begin{equation}
+:\!\hat H\!:\;=\sum_n\hbar\omega_n\,\hat a_n^\dagger\hat a_n .
+\end{equation}
+Ara bé, això és una redefinició de l'origen d'energies, no una demostració que l'energia del buit no tingui mai efectes. Quan es comparen configuracions diferents (per exemple, cordes de longituds diferents), la manera de regularitzar s'ha d'especificar amb cura.
+
+\subsection{Les fluctuacions del desplaçament també divergeixen}
+
+L'energia no és l'única cosa que divergeix. Calculem la dispersió del desplaçament en un punt de la corda a l'estat fonamental. Amb~\eqref{eq:x_op}, i fent servir $\langle0|\hat a_n\hat a_m^\dagger|0\rangle=\delta_{nm}$ (els altres termes s'anul·len),
+\begin{equation}
+\langle0|\hat x^2(y,t)|0\rangle=\sum_{n=1}^{\infty}\frac{\hbar}{2\omega_n}\,\phi_n^2(y)
+=\frac{\hbar}{\lambda\sqrt{gL}}\;S(y),\qquad
+S(y)=\sum_{n=1}^{\infty}\frac{J_0^2\!\left(\alpha_n\sqrt{(L-y)/L}\right)}{\alpha_n\,J_1^2(\alpha_n)} .
+\label{eq:fluct}
+\end{equation}
+Convergeix aquesta suma? Per a $n$ gran fem servir les formes asimptòtiques de les funcions de Bessel~\cite{dlmf}: $J_1^2(\alpha_n)\simeq2/(\pi\alpha_n)$ i, en un punt interior amb $s=\sqrt{(L-y)/L}$, $J_0^2(\alpha_ns)$ oscil·la amb valor mitjà $1/(\pi\alpha_ns)$. Cada terme es comporta doncs com $1/(2s\,\alpha_n)\sim1/n$, i
+\begin{equation}
+S(y)\simeq\frac{\ln N_{\max}}{2\pi\sqrt{(L-y)/L}}+\text{(constant)}\qquad\text{(punts interiors)}.
+\end{equation}
+És una divergència \emph{logarítmica}, la típica d'un camp en una dimensió espacial. A l'extrem lliure la cosa és pitjor: allà $J_0(0)=1$, cada terme val $\simeq\pi/2$ i la suma creix \emph{linealment}, $S(L)\simeq\pi N_{\max}/2$. Això té una explicació física: a l'extrem lliure la tensió s'anul·la, la corda no té res que la retingui, i els modes de freqüència alta s'hi acumulen (és el mateix amuntegament de nodes que es veu a la figura~\ref{fig:modes}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.2cm,
+  xmin=0, xmax=1, ymin=0, ymax=8,
+  xlabel={posició a la corda $y/L$},
+  ylabel={$S(y)$},
+  legend pos=north west, legend cell align=left,
+  grid=major, grid style={grisSuau!20},
+]
+\addplot[grisSuau,thick] table[x=eta,y=S10]{figures/zpf.dat};
+\addplot[ocre,thick] table[x=eta,y=S100]{figures/zpf.dat};
+\addplot[blauFosc,thick] table[x=eta,y=S1000]{figures/zpf.dat};
+\legend{$N_{\max}=10$,$N_{\max}=100$,$N_{\max}=1000$}
+\end{axis}
+\end{tikzpicture}
+\caption{Suma adimensional $S(y)$ de l'equació~\eqref{eq:fluct}, proporcional a la dispersió quàntica del desplaçament a l'estat fonamental, calculada amb diferents talls. A l'interior de la corda, multiplicar $N_{\max}$ per deu només suma una quantitat aproximadament constant (creixement logarítmic). Cap a l'extrem lliure, $y\to L$, la dependència en el tall és molt més forta.}
+\label{fig:fluct}
+\end{figure}
+
+La figura~\ref{fig:fluct} ho mostra numèricament. La conclusió és la mateixa que abans: el desplaçament en un \emph{punt} exacte no és una quantitat ben definida en el model continu ideal. El que té sentit físic és el desplaçament mitjà sobre una regió petita però finita (al capdavall, qualsevol aparell de mesura té una mida) o, equivalentment, un model amb un tall a l'escala microscòpica.
+
+\subsection{Ordres de magnitud: per què la corda sembla clàssica}
+
+Posem-hi números per veure la mida de tot això. Prenem una corda de $L=\SI{1}{m}$ i $\lambda=\SI{0.05}{kg/m}$, amb $g=\SI{9.81}{m/s^2}$.
+
+\begin{itemize}
+\item \textbf{Freqüència fonamental.} $\omega_1=\frac{\alpha_1}{2}\sqrt{g/L}\simeq\SI{3.77}{rad/s}$, que correspon a un període d'uns $\SI{1.67}{s}$. Cada fonó del mode fonamental porta una energia $\hbar\omega_1\simeq\SI{4.0e-34}{J}$.
+
+\item \textbf{Comparació tèrmica.} A temperatura ambient, $k_BT\simeq\SI{4.1e-21}{J}$. L'ocupació tèrmica mitjana del mode fonamental és $\bar n\simeq k_BT/\hbar\omega_1\sim10^{13}$ fonons. Amb tants quàntums, el caràcter discret de l'energia és completament invisible.
+
+\item \textbf{Amplitud de punt zero.} L'amplitud quàntica del mode fonamental a l'extrem lliure és $\sqrt{\hbar/2\omega_1}\,\phi_1(L)\simeq\SI{3e-17}{m}$, unes vint-i-cinc vegades més petita que el radi d'un protó. Si sumem tots els modes fins a un tall de l'ordre del nombre d'àtoms al llarg de la corda ($N_{\max}\sim10^{9}$--$10^{10}$), l'equació~\eqref{eq:fluct} dona, a la meitat de la corda, una dispersió d'uns $\SI{6e-17}{m}$. Gràcies al logaritme, el resultat gairebé no depèn de quin tall triem exactament.
+
+\item \textbf{Amplitud tèrmica.} En canvi, l'agitació tèrmica del mateix mode a l'extrem lliure és d'ordre $\phi_1(L)\sqrt{k_BT}/\omega_1\simeq\SI{1.5e-10}{m}$, uns $\sqrt{2\bar n}\sim5\times10^6$ cops més gran que la de punt zero.
+\end{itemize}
+
+Així doncs, el malson és real en el pla formal, però inofensiu a la pràctica. Les divergències ens diuen on deixa de valer la corda ideal, i els números ens diuen per què una corda de debò es comporta de manera perfectament clàssica: els seus quàntums són ridículament petits comparats amb l'energia tèrmica. Per veure efectes quàntics en un oscil·lador mecànic cal anar a freqüències molt més altes i a temperatures molt més baixes, que és precisament el que es fa avui en els experiments d'optomecànica.
+
+\clearpage
+% ==========================================================
+\section{Conclusions}
+% ==========================================================
+
+En aquest treball he seguit el camí que va fer Bernoulli, del sistema discret al continu, però afegint-hi la mecànica quàntica. Les idees principals que en trec són aquestes.
+
+\begin{enumerate}
+\item \textbf{Els modes normals ho fan tot.} Tant a la cadena com a la corda, el sistema està acoblat en les coordenades naturals, però en coordenades modals es converteix en un conjunt d'oscil·ladors harmònics independents. A partir d'aquí la quantització és directa: operadors de creació i aniquilació, estats de Fock i un espectre $\sum\hbar\omega_k(n_k+\tfrac12)$. Un fonó és una excitació d'un mode col·lectiu, no d'un pèndol concret.
+
+\item \textbf{El pas al continu es pot fer explícit.} Canviant dels angles a les posicions cartesianes, l'acoblament passa de la matriu de massa a la de rigidesa, i el límit $N\to\infty$ dona directament el lagrangià de la corda penjada, amb la tensió $\tau(y)=\lambda g(L-y)$. Numèricament, les freqüències de la cadena convergeixen a les de Bessel, i amb una dotzena de pèndols la forma dels primers modes ja és pràcticament indistingible de la contínua.
+
+\item \textbf{La corda quàntica és un camp.} L'operador de desplaçament~\eqref{eq:x_op} satisfà les relacions canòniques locals gràcies a la completesa de les funcions de Bessel, i obeeix la mateixa equació de moviment que la corda clàssica. El que canvia és la interpretació: les prediccions depenen de l'estat. Els estats coherents reprodueixen oscil·lacions clàssiques; els estats de Fock, no.
+
+\item \textbf{El malson té un missatge físic.} L'energia de punt zero i les fluctuacions del desplaçament divergeixen en el model continu (la segona, de forma logarítmica a l'interior i lineal a l'extrem lliure). Aquestes divergències no són prediccions físiques, sinó el senyal que el continu ideal s'ha estès a escales on ja no és vàlid. La mateixa cadena discreta, amb un nombre finit de modes, és el tall natural que les resol.
+\end{enumerate}
+
+Els resultats s'han d'entendre dins de les hipòtesis del model: petites oscil·lacions, corda flexible, inextensible i uniforme, i tensió estàtica prescrita. Hi ha diverses extensions naturals que no he tractat, com ara els termes anharmònics que acoblarien els fonons entre ells, una densitat no uniforme o un estudi més detallat dels estats coherents i comprimits de la corda. Al final, el que més m'ha agradat d'aquest problema és que un sistema que tothom pot tenir penjat a casa conté, a petita escala, tota l'estructura d'una teoria quàntica de camps, amb fonons, buit, relacions canòniques locals i divergències incloses.
+
+% ==========================================================
+\begingroup
+\senseMarques
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Referències}
+\small
+
+\bibitem{bernoulli1738}
+D.~Bernoulli, «Theoremata de oscillationibus corporum filo flexili connexorum et catenae verticaliter suspensae», \emph{Commentarii Academiae Scientiarum Imperialis Petropolitanae} \textbf{6} (1732--1733, publicat el 1738), 108--122.
+
+\bibitem{watson}
+G.~N.~Watson, \emph{A Treatise on the Theory of Bessel Functions}, 2a ed., Cambridge University Press, 1944. (Capítol~1: història de les funcions de Bessel.)
+
+\bibitem{goldstein}
+H.~Goldstein, C.~Poole i J.~Safko, \emph{Classical Mechanics}, 3a ed., Addison-Wesley, 2002. (Capítol~6: petites oscil·lacions.)
+
+\bibitem{sakurai}
+J.~J.~Sakurai i J.~Napolitano, \emph{Modern Quantum Mechanics}, 2a ed., Addison-Wesley, 2011. (Oscil·lador harmònic i representació de Heisenberg.)
+
+\bibitem{cohen}
+C.~Cohen-Tannoudji, B.~Diu i F.~Laloë, \emph{Quantum Mechanics}, vol.~1, Wiley, 1977. (Capítol~V i complements: oscil·lador harmònic i estats coherents.)
+
+\bibitem{peskin}
+M.~E.~Peskin i D.~V.~Schroeder, \emph{An Introduction to Quantum Field Theory}, Addison-Wesley, 1995. (Capítol~2: quantització canònica de camps i ordenació normal.)
+
+\bibitem{dlmf}
+F.~W.~J.~Olver \emph{et al.} (eds.), \emph{NIST Digital Library of Mathematical Functions}, \url{https://dlmf.nist.gov}, capítol~10 (funcions de Bessel: zeros, formes asimptòtiques i integrals).
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
