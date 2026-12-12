@@ -21,8 +21,9 @@ This project follows the same path, from the discrete system to the continuum, b
 | Path | Content |
 |---|---|
 | `bernoulli-nightmare-goes-quantum.pdf` | Full document (in Catalan) |
-| `src/main.tex` | LaTeX source |
-| `src/figures/*.dat` | Numerical data plotted with `pgfplots` |
+| `src/main.tex` | LaTeX source. The figure data are embedded in the preamble (`filecontents*`), so it compiles without external files |
+| `src/genera_dades.py` | Script that regenerates the data and checks that the Cartesian and angular spectra agree (Python 3, `numpy`, `scipy`) |
+| `src/figures/*.dat` | Numerical data produced by `genera_dades.py` |
 
 ## Building the PDF
 
@@ -32,6 +33,8 @@ From `src/`:
 pdflatex main.tex
 pdflatex main.tex
 ```
+
+The document reads the embedded copies of the data (written as `bnq_*.dat` when compiling), not `figures/*.dat`. If you regenerate the data with `python genera_dades.py`, copy each new `.dat` file into the matching `filecontents*` block of `main.tex` and delete any existing `bnq_*.dat` before compiling.
 
 ## Author
 

@@ -25,3 +25,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Data files written by filecontents* when compiling
+bnq_*.dat

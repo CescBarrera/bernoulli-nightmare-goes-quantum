@@ -1,4 +1,565 @@
 \documentclass[11pt,a4paper]{article}
+% ==========================================================
+% Dades de les figures incrustades (el document compila sense fitxers externs).
+% Es poden regenerar amb genera_dades.py (annex A).
+% ==========================================================
+\begin{filecontents*}{bnq_conv.dat}
+N w1 w2 w3
+1 1.000000 nan nan
+2 1.082392 2.613126 nan
+3 1.116836 2.623517 4.343942
+4 1.135866 2.642545 4.259869
+5 1.147955 2.658386 4.240534
+6 1.156322 2.670879 4.237501
+7 1.162457 2.680794 4.239710
+8 1.167149 2.688794 4.243665
+9 1.170854 2.695363 4.248084
+10 1.173855 2.700842 4.252462
+11 1.176334 2.705476 4.256601
+12 1.178416 2.709445 4.260437
+13 1.180191 2.712879 4.263958
+14 1.181721 2.715881 4.267178
+15 1.183054 2.718525 4.270121
+16 1.184226 2.720871 4.272812
+17 1.185264 2.722968 4.275278
+18 1.186189 2.724853 4.277542
+19 1.187020 2.726555 4.279625
+20 1.187770 2.728101 4.281547
+21 1.188450 2.729511 4.283324
+22 1.189070 2.730802 4.284971
+23 1.189637 2.731988 4.286502
+24 1.190158 2.733082 4.287928
+25 1.190638 2.734094 4.289259
+26 1.191082 2.735033 4.290503
+27 1.191494 2.735907 4.291669
+28 1.191876 2.736721 4.292764
+29 1.192233 2.737483 4.293794
+30 1.192567 2.738196 4.294765
+35 1.193952 2.741179 4.298879
+40 1.194996 2.743445 4.302066
+50 1.196464 2.746661 4.306674
+60 1.197447 2.748833 4.309842
+80 1.198680 2.751580 4.313911
+100 1.199423 2.753246 4.316412
+\end{filecontents*}
+\begin{filecontents*}{bnq_modes.dat}
+eta m1 m2 m3 m4
+0.00000 0.000000 -0.000000 -0.000000 -0.000000
+0.00333 0.004015 -0.009215 0.014446 -0.019684
+0.00667 0.008043 -0.018461 0.028938 -0.039427
+0.01000 0.012084 -0.027736 0.043473 -0.059220
+0.01333 0.016139 -0.037040 0.058047 -0.079057
+0.01667 0.020208 -0.046372 0.072659 -0.098930
+0.02000 0.024290 -0.055732 0.087304 -0.118832
+0.02333 0.028385 -0.065119 0.101981 -0.138754
+0.02667 0.032494 -0.074532 0.116687 -0.158690
+0.03000 0.036616 -0.083971 0.131417 -0.178631
+0.03333 0.040753 -0.093435 0.146171 -0.198570
+0.03667 0.044902 -0.102924 0.160944 -0.218498
+0.04000 0.049066 -0.112437 0.175733 -0.238407
+0.04333 0.053243 -0.121973 0.190535 -0.258289
+0.04667 0.057433 -0.131531 0.205348 -0.278136
+0.05000 0.061638 -0.141111 0.220167 -0.297940
+0.05333 0.065856 -0.150712 0.234991 -0.317692
+0.05667 0.070088 -0.160334 0.249815 -0.337384
+0.06000 0.074333 -0.169975 0.264636 -0.357008
+0.06333 0.078593 -0.179635 0.279451 -0.376554
+0.06667 0.082866 -0.189313 0.294257 -0.396014
+0.07000 0.087153 -0.199009 0.309050 -0.415380
+0.07333 0.091454 -0.208721 0.323827 -0.434642
+0.07667 0.095769 -0.218449 0.338585 -0.453793
+0.08000 0.100098 -0.228193 0.353319 -0.472822
+0.08333 0.104441 -0.237950 0.368027 -0.491722
+0.08667 0.108798 -0.247722 0.382705 -0.510483
+0.09000 0.113169 -0.257505 0.397349 -0.529096
+0.09333 0.117553 -0.267301 0.411956 -0.547553
+0.09667 0.121952 -0.277108 0.426522 -0.565844
+0.10000 0.126365 -0.286925 0.441043 -0.583960
+0.10333 0.130793 -0.296752 0.455516 -0.601892
+0.10667 0.135234 -0.306587 0.469937 -0.619632
+0.11000 0.139689 -0.316430 0.484303 -0.637169
+0.11333 0.144159 -0.326279 0.498609 -0.654495
+0.11667 0.148643 -0.336135 0.512852 -0.671601
+0.12000 0.153141 -0.345995 0.527027 -0.688477
+0.12333 0.157653 -0.355860 0.541132 -0.705115
+0.12667 0.162180 -0.365727 0.555161 -0.721504
+0.13000 0.166721 -0.375597 0.569112 -0.737637
+0.13333 0.171277 -0.385469 0.582980 -0.753504
+0.13667 0.175846 -0.395340 0.596761 -0.769095
+0.14000 0.180430 -0.405211 0.610451 -0.784402
+0.14333 0.185029 -0.415080 0.624047 -0.799415
+0.14667 0.189642 -0.424947 0.637544 -0.814126
+0.15000 0.194269 -0.434810 0.650938 -0.828525
+0.15333 0.198911 -0.444668 0.664225 -0.842604
+0.15667 0.203568 -0.454521 0.677401 -0.856353
+0.16000 0.208239 -0.464367 0.690461 -0.869763
+0.16333 0.212925 -0.474205 0.703402 -0.882826
+0.16667 0.217625 -0.484034 0.716220 -0.895533
+0.17000 0.222340 -0.493854 0.728910 -0.907875
+0.17333 0.227069 -0.503663 0.741468 -0.919843
+0.17667 0.231814 -0.513459 0.753889 -0.931429
+0.18000 0.236573 -0.523243 0.766171 -0.942625
+0.18333 0.241346 -0.533012 0.778307 -0.953421
+0.18667 0.246135 -0.542766 0.790295 -0.963809
+0.19000 0.250938 -0.552503 0.802129 -0.973781
+0.19333 0.255756 -0.562223 0.813805 -0.983330
+0.19667 0.260589 -0.571923 0.825320 -0.992446
+0.20000 0.265437 -0.581604 0.836668 -1.001122
+0.20333 0.270300 -0.591263 0.847846 -1.009349
+0.20667 0.275177 -0.600900 0.858848 -1.017121
+0.21000 0.280070 -0.610513 0.869672 -1.024430
+0.21333 0.284977 -0.620102 0.880311 -1.031267
+0.21667 0.289900 -0.629664 0.890763 -1.037626
+0.22000 0.294838 -0.639199 0.901022 -1.043500
+0.22333 0.299790 -0.648705 0.911084 -1.048881
+0.22667 0.304758 -0.658181 0.920945 -1.053762
+0.23000 0.309741 -0.667626 0.930600 -1.058137
+0.23333 0.314739 -0.677038 0.940046 -1.061999
+0.23667 0.319752 -0.686417 0.949276 -1.065342
+0.24000 0.324780 -0.695760 0.958288 -1.068159
+0.24333 0.329824 -0.705067 0.967077 -1.070445
+0.24667 0.334883 -0.714335 0.975638 -1.072193
+0.25000 0.339957 -0.723565 0.983967 -1.073398
+0.25333 0.345046 -0.732753 0.992059 -1.074055
+0.25667 0.350151 -0.741900 0.999911 -1.074157
+0.26000 0.355271 -0.751003 1.007518 -1.073701
+0.26333 0.360407 -0.760060 1.014875 -1.072681
+0.26667 0.365558 -0.769072 1.021978 -1.071093
+0.27000 0.370724 -0.778035 1.028823 -1.068932
+0.27333 0.375906 -0.786950 1.035406 -1.066194
+0.27667 0.381103 -0.795813 1.041721 -1.062876
+0.28000 0.386316 -0.804624 1.047766 -1.058974
+0.28333 0.391545 -0.813381 1.053535 -1.054484
+0.28667 0.396789 -0.822082 1.059025 -1.049404
+0.29000 0.402048 -0.830726 1.064231 -1.043731
+0.29333 0.407323 -0.839312 1.069148 -1.037461
+0.29667 0.412614 -0.847838 1.073774 -1.030594
+0.30000 0.417921 -0.856302 1.078103 -1.023127
+0.30333 0.423243 -0.864702 1.082132 -1.015058
+0.30667 0.428581 -0.873038 1.085856 -1.006387
+0.31000 0.433935 -0.881307 1.089272 -0.997112
+0.31333 0.439304 -0.889507 1.092374 -0.987233
+0.31667 0.444690 -0.897638 1.095161 -0.976749
+0.32000 0.450091 -0.905696 1.097626 -0.965660
+0.32333 0.455508 -0.913682 1.099768 -0.953967
+0.32667 0.460941 -0.921592 1.101581 -0.941670
+0.33000 0.466390 -0.929425 1.103061 -0.928771
+0.33333 0.471855 -0.937180 1.104206 -0.915271
+0.33667 0.477336 -0.944854 1.105011 -0.901172
+0.34000 0.482833 -0.952447 1.105473 -0.886475
+0.34333 0.488346 -0.959955 1.105588 -0.871185
+0.34667 0.493875 -0.967377 1.105352 -0.855302
+0.35000 0.499421 -0.974711 1.104762 -0.838832
+0.35333 0.504982 -0.981956 1.103815 -0.821777
+0.35667 0.510560 -0.989110 1.102507 -0.804142
+0.36000 0.516153 -0.996170 1.100835 -0.785932
+0.36333 0.521763 -1.003135 1.098795 -0.767151
+0.36667 0.527389 -1.010003 1.096385 -0.747804
+0.37000 0.533032 -1.016772 1.093600 -0.727899
+0.37333 0.538691 -1.023440 1.090439 -0.707440
+0.37667 0.544366 -1.030005 1.086899 -0.686435
+0.38000 0.550057 -1.036464 1.082975 -0.664892
+0.38333 0.555765 -1.042817 1.078666 -0.642816
+0.38667 0.561489 -1.049060 1.073969 -0.620218
+0.39000 0.567230 -1.055193 1.068881 -0.597104
+0.39333 0.572987 -1.061212 1.063400 -0.573485
+0.39667 0.578761 -1.067116 1.057523 -0.549370
+0.40000 0.584551 -1.072902 1.051247 -0.524769
+0.40333 0.590358 -1.078569 1.044571 -0.499691
+0.40667 0.596181 -1.084114 1.037493 -0.474149
+0.41000 0.602021 -1.089536 1.030010 -0.448154
+0.41333 0.607878 -1.094831 1.022121 -0.421717
+0.41667 0.613751 -1.099998 1.013823 -0.394851
+0.42000 0.619641 -1.105035 1.005115 -0.367569
+0.42333 0.625548 -1.109939 0.995995 -0.339884
+0.42667 0.631472 -1.114708 0.986462 -0.311811
+0.43000 0.637412 -1.119339 0.976514 -0.283363
+0.43333 0.643369 -1.123832 0.966151 -0.254556
+0.43667 0.649343 -1.128182 0.955371 -0.225405
+0.44000 0.655334 -1.132388 0.944173 -0.195926
+0.44333 0.661342 -1.136448 0.932557 -0.166135
+0.44667 0.667367 -1.140358 0.920521 -0.136050
+0.45000 0.673409 -1.144118 0.908065 -0.105688
+0.45333 0.679467 -1.147723 0.895190 -0.075067
+0.45667 0.685543 -1.151173 0.881893 -0.044205
+0.46000 0.691636 -1.154464 0.868177 -0.013122
+0.46333 0.697746 -1.157593 0.854040 0.018163
+0.46667 0.703873 -1.160559 0.839482 0.049629
+0.47000 0.710017 -1.163359 0.824505 0.081257
+0.47333 0.716178 -1.165990 0.809109 0.113025
+0.47667 0.722357 -1.168450 0.793295 0.144911
+0.48000 0.728553 -1.170736 0.777063 0.176894
+0.48333 0.734766 -1.172845 0.760415 0.208951
+0.48667 0.740996 -1.174775 0.743352 0.241059
+0.49000 0.747244 -1.176524 0.725876 0.273193
+0.49333 0.753509 -1.178088 0.707988 0.305331
+0.49667 0.759791 -1.179465 0.689691 0.337448
+0.50000 0.766091 -1.180652 0.670986 0.369518
+0.50333 0.772408 -1.181647 0.651876 0.401516
+0.50667 0.778743 -1.182446 0.632363 0.433416
+0.51000 0.785095 -1.183047 0.612450 0.465193
+0.51333 0.791465 -1.183447 0.592140 0.496818
+0.51667 0.797852 -1.183643 0.571437 0.528265
+0.52000 0.804257 -1.183633 0.550344 0.559506
+0.52333 0.810680 -1.183413 0.528865 0.590512
+0.52667 0.817120 -1.182981 0.507003 0.621257
+0.53000 0.823578 -1.182333 0.484763 0.651710
+0.53333 0.830053 -1.181468 0.462150 0.681842
+0.53667 0.836547 -1.180380 0.439168 0.711624
+0.54000 0.843058 -1.179069 0.415822 0.741025
+0.54333 0.849587 -1.177530 0.392117 0.770016
+0.54667 0.856134 -1.175761 0.368060 0.798566
+0.55000 0.862698 -1.173759 0.343655 0.826643
+0.55333 0.869281 -1.171520 0.318910 0.854218
+0.55667 0.875881 -1.169042 0.293830 0.881257
+0.56000 0.882500 -1.166320 0.268423 0.907730
+0.56333 0.889136 -1.163353 0.242695 0.933604
+0.56667 0.895790 -1.160137 0.216654 0.958848
+0.57000 0.902463 -1.156668 0.190307 0.983429
+0.57333 0.909153 -1.152944 0.163663 1.007314
+0.57667 0.915862 -1.148961 0.136730 1.030472
+0.58000 0.922589 -1.144716 0.109516 1.052868
+0.58333 0.929334 -1.140206 0.082031 1.074471
+0.58667 0.936097 -1.135426 0.054285 1.095248
+0.59000 0.942878 -1.130375 0.026286 1.115165
+0.59333 0.949678 -1.125048 -0.001955 1.134191
+0.59667 0.956496 -1.119442 -0.030427 1.152291
+0.60000 0.963332 -1.113554 -0.059120 1.169433
+0.60333 0.970187 -1.107379 -0.088021 1.185586
+0.60667 0.977060 -1.100916 -0.117121 1.200715
+0.61000 0.983951 -1.094159 -0.146406 1.214789
+0.61333 0.990861 -1.087106 -0.175863 1.227776
+0.61667 0.997790 -1.079753 -0.205481 1.239643
+0.62000 1.004736 -1.072096 -0.235245 1.250360
+0.62333 1.011702 -1.064132 -0.265143 1.259895
+0.62667 1.018686 -1.055857 -0.295159 1.268217
+0.63000 1.025689 -1.047267 -0.325278 1.275296
+0.63333 1.032710 -1.038359 -0.355487 1.281102
+0.63667 1.039750 -1.029129 -0.385769 1.285606
+0.64000 1.046808 -1.019573 -0.416108 1.288778
+0.64333 1.053886 -1.009687 -0.446488 1.290591
+0.64667 1.060982 -0.999467 -0.476892 1.291016
+0.65000 1.068097 -0.988910 -0.507301 1.290028
+0.65333 1.075230 -0.978012 -0.537699 1.287601
+0.65667 1.082383 -0.966769 -0.568066 1.283708
+0.66000 1.089555 -0.955176 -0.598384 1.278327
+0.66333 1.096745 -0.943230 -0.628632 1.271433
+0.66667 1.103954 -0.930927 -0.658791 1.263005
+0.67000 1.111183 -0.918263 -0.688839 1.253022
+0.67333 1.118430 -0.905233 -0.718757 1.241463
+0.67667 1.125696 -0.891834 -0.748521 1.228311
+0.68000 1.132982 -0.878062 -0.778110 1.213548
+0.68333 1.140287 -0.863912 -0.807499 1.197158
+0.68667 1.147610 -0.849380 -0.836667 1.179127
+0.69000 1.154953 -0.834462 -0.865588 1.159442
+0.69333 1.162315 -0.819153 -0.894238 1.138092
+0.69667 1.169697 -0.803450 -0.922591 1.115068
+0.70000 1.177097 -0.787348 -0.950621 1.090362
+0.70333 1.184517 -0.770843 -0.978302 1.063969
+0.70667 1.191957 -0.753930 -1.005605 1.035884
+0.71000 1.199415 -0.736605 -1.032503 1.006107
+0.71333 1.206893 -0.718864 -1.058968 0.974638
+0.71667 1.214391 -0.700701 -1.084968 0.941481
+0.72000 1.221908 -0.682113 -1.110476 0.906640
+0.72333 1.229444 -0.663095 -1.135459 0.870124
+0.72667 1.237000 -0.643642 -1.159885 0.831944
+0.73000 1.244576 -0.623750 -1.183724 0.792113
+0.73333 1.252171 -0.603415 -1.206940 0.750647
+0.73667 1.259786 -0.582630 -1.229502 0.707566
+0.74000 1.267420 -0.561393 -1.251373 0.662891
+0.74333 1.275074 -0.539697 -1.272519 0.616650
+0.74667 1.282748 -0.517539 -1.292904 0.568870
+0.75000 1.290442 -0.494914 -1.312489 0.519585
+0.75333 1.298155 -0.471815 -1.331238 0.468830
+0.75667 1.305889 -0.448240 -1.349112 0.416646
+0.76000 1.313642 -0.424183 -1.366072 0.363076
+0.76333 1.321415 -0.399638 -1.382076 0.308169
+0.76667 1.329208 -0.374601 -1.397084 0.251977
+0.77000 1.337021 -0.349067 -1.411053 0.194557
+0.77333 1.344854 -0.323031 -1.423941 0.135969
+0.77667 1.352706 -0.296488 -1.435703 0.076281
+0.78000 1.360579 -0.269433 -1.446294 0.015562
+0.78333 1.368472 -0.241860 -1.455670 -0.046111
+0.78667 1.376386 -0.213764 -1.463783 -0.108658
+0.79000 1.384319 -0.185140 -1.470584 -0.171990
+0.79333 1.392272 -0.155983 -1.476027 -0.236017
+0.79667 1.400246 -0.126288 -1.480060 -0.300640
+0.80000 1.408240 -0.096049 -1.482633 -0.365756
+0.80333 1.416254 -0.065260 -1.483694 -0.431253
+0.80667 1.424289 -0.033918 -1.483191 -0.497015
+0.81000 1.432344 -0.002014 -1.481069 -0.562920
+0.81333 1.440419 0.030454 -1.477275 -0.628836
+0.81667 1.448515 0.063494 -1.471750 -0.694627
+0.82000 1.456631 0.097110 -1.464439 -0.760148
+0.82333 1.464768 0.131309 -1.455284 -0.825248
+0.82667 1.472925 0.166095 -1.444224 -0.889765
+0.83000 1.481103 0.201475 -1.431199 -0.953534
+0.83333 1.489302 0.237454 -1.416148 -1.016378
+0.83667 1.497521 0.274038 -1.399008 -1.078112
+0.84000 1.505760 0.311234 -1.379714 -1.138543
+0.84333 1.514021 0.349045 -1.358202 -1.197469
+0.84667 1.522302 0.387480 -1.334404 -1.254678
+0.85000 1.530604 0.426542 -1.308253 -1.309950
+0.85333 1.538926 0.466239 -1.279680 -1.363053
+0.85667 1.547270 0.506577 -1.248615 -1.413746
+0.86000 1.555634 0.547561 -1.214985 -1.461778
+0.86333 1.564020 0.589197 -1.178718 -1.506886
+0.86667 1.572426 0.631492 -1.139740 -1.548797
+0.87000 1.580853 0.674452 -1.097974 -1.587226
+0.87333 1.589301 0.718083 -1.053344 -1.621877
+0.87667 1.597770 0.762391 -1.005771 -1.652441
+0.88000 1.606260 0.807383 -0.955175 -1.678597
+0.88333 1.614772 0.853064 -0.901475 -1.700012
+0.88667 1.623304 0.899442 -0.844589 -1.716338
+0.89000 1.631858 0.946522 -0.784431 -1.727217
+0.89333 1.640433 0.994311 -0.720916 -1.732273
+0.89667 1.649029 1.042816 -0.653957 -1.731118
+0.90000 1.657646 1.092043 -0.583465 -1.723350
+0.90333 1.666285 1.141998 -0.509350 -1.708552
+0.90667 1.674945 1.192689 -0.431519 -1.686289
+0.91000 1.683627 1.244122 -0.349878 -1.656113
+0.91333 1.692329 1.296304 -0.264334 -1.617558
+0.91667 1.701054 1.349241 -0.174789 -1.570144
+0.92000 1.709800 1.402940 -0.081144 -1.513371
+0.92333 1.718567 1.457408 0.016701 -1.446722
+0.92667 1.727356 1.512652 0.118847 -1.369664
+0.93000 1.736166 1.568680 0.225399 -1.281643
+0.93333 1.744998 1.625497 0.336462 -1.182087
+0.93667 1.753852 1.683111 0.452142 -1.070406
+0.94000 1.762727 1.741529 0.572550 -0.945988
+0.94333 1.771624 1.800758 0.697795 -0.808200
+0.94667 1.780543 1.860806 0.827991 -0.656392
+0.95000 1.789484 1.921679 0.963252 -0.489888
+0.95333 1.798447 1.983385 1.103694 -0.307993
+0.95667 1.807431 2.045931 1.249436 -0.109988
+0.96000 1.816437 2.109324 1.400598 0.104869
+0.96333 1.825466 2.173572 1.557303 0.337344
+0.96667 1.834516 2.238683 1.719675 0.588226
+0.97000 1.843588 2.304663 1.887839 0.858330
+0.97333 1.852682 2.371521 2.061925 1.148496
+0.97667 1.861799 2.439263 2.242063 1.459591
+0.98000 1.870937 2.507898 2.428385 1.792508
+0.98333 1.880098 2.577434 2.621027 2.148167
+0.98667 1.889281 2.647877 2.820124 2.527517
+0.99000 1.898486 2.719236 3.025817 2.931535
+0.99333 1.907713 2.791519 3.238246 3.361229
+0.99667 1.916963 2.864734 3.457554 3.817634
+1.00000 1.926235 2.938888 3.683888 4.301818
+\end{filecontents*}
+\begin{filecontents*}{bnq_modesN12.dat}
+eta d1 d2 d3 d4
+0 0 0 0 0
+0.08333 0.098201 -0.225787 0.355036 -0.485949
+0.16667 0.204297 -0.459543 0.693528 -0.890887
+0.25000 0.318638 -0.688562 0.960965 -1.083864
+0.33333 0.441587 -0.896224 1.096609 -0.957017
+0.41667 0.573516 -1.061309 1.041867 -0.475319
+0.50000 0.714812 -1.157226 0.754170 0.267611
+0.58333 0.865870 -1.151139 0.228396 1.007973
+0.66667 1.027099 -1.002991 -0.471627 1.325138
+0.75000 1.198921 -0.664410 -1.168310 0.782817
+0.83333 1.381771 -0.077481 -1.508154 -0.679714
+0.91667 1.576094 0.826611 -0.877295 -1.910440
+1.00000 1.782351 2.129110 1.711428 1.041821
+\end{filecontents*}
+\begin{filecontents*}{bnq_zpf.dat}
+eta S10 S100 S1000
+0.00000 0.000000 0.000000 0.000000
+0.00500 0.001036 0.089441 0.531385
+0.01000 0.004150 0.265261 0.643917
+0.01500 0.009335 0.373976 0.711626
+0.02000 0.016553 0.391918 0.758535
+0.02500 0.025741 0.406772 0.798437
+0.03000 0.036811 0.457365 0.828045
+0.03500 0.049648 0.498230 0.857744
+0.04000 0.064113 0.505939 0.879417
+0.04500 0.080047 0.516526 0.903493
+0.05000 0.097271 0.548356 0.921243
+0.05500 0.115590 0.572846 0.940993
+0.06000 0.134795 0.577390 0.957270
+0.06500 0.154668 0.587342 0.973124
+0.07000 0.174987 0.611757 0.989037
+0.07500 0.195524 0.628214 1.002087
+0.08000 0.216056 0.631373 1.016980
+0.08500 0.236363 0.641862 1.029361
+0.09000 0.256239 0.662079 1.041881
+0.09500 0.275486 0.673299 1.054810
+0.10000 0.293927 0.676146 1.065603
+0.10500 0.311403 0.687690 1.077584
+0.11000 0.327777 0.704689 1.088918
+0.11500 0.342940 0.712046 1.098985
+0.12000 0.356807 0.715566 1.110207
+0.12500 0.369323 0.728234 1.120638
+0.13000 0.380459 0.742080 1.130145
+0.13500 0.390219 0.746665 1.140608
+0.14000 0.398632 0.751820 1.150640
+0.14500 0.405755 0.765158 1.159692
+0.15000 0.411670 0.775594 1.169356
+0.15500 0.416483 0.778712 1.179227
+0.16000 0.420320 0.786224 1.188177
+0.16500 0.423323 0.799194 1.197016
+0.17000 0.425646 0.806168 1.206463
+0.17500 0.427454 0.809479 1.215722
+0.18000 0.428916 0.819422 1.224306
+0.18500 0.430203 0.830567 1.232891
+0.19000 0.431479 0.834780 1.241927
+0.19500 0.432903 0.840011 1.250964
+0.20000 0.434622 0.851395 1.259543
+0.20500 0.436766 0.859445 1.267863
+0.21000 0.439447 0.862667 1.276368
+0.21500 0.442756 0.870827 1.285144
+0.22000 0.446760 0.881608 1.293922
+0.22500 0.451503 0.886455 1.302461
+0.23000 0.456999 0.891135 1.310775
+0.23500 0.463242 0.901559 1.319046
+0.24000 0.470197 0.909565 1.327429
+0.24500 0.477807 0.913011 1.335954
+0.25000 0.485994 0.920853 1.344553
+0.25500 0.494662 0.931014 1.353142
+0.26000 0.503698 0.935731 1.361667
+0.26500 0.512979 0.940853 1.370123
+0.27000 0.522375 0.951058 1.378535
+0.27500 0.531752 0.958209 1.386934
+0.28000 0.540979 0.962004 1.395347
+0.28500 0.549930 0.970608 1.403789
+0.29000 0.558491 0.979824 1.412267
+0.29500 0.566560 0.983990 1.420784
+0.30000 0.574054 0.990506 1.429338
+0.30500 0.580912 1.000602 1.437930
+0.31000 0.587093 1.006243 1.446560
+0.31500 0.592583 1.011164 1.455233
+0.32000 0.597392 1.020956 1.463952
+0.32500 0.601555 1.028354 1.472722
+0.33000 0.605130 1.032588 1.481546
+0.33500 0.608197 1.041364 1.490421
+0.34000 0.610856 1.050201 1.499336
+0.34500 0.613221 1.054587 1.508271
+0.35000 0.615417 1.062162 1.517203
+0.35500 0.617577 1.071888 1.526122
+0.36000 0.619834 1.076957 1.535052
+0.36500 0.622320 1.083512 1.544063
+0.37000 0.625155 1.093620 1.553237
+0.37500 0.628450 1.099576 1.562597
+0.38000 0.632296 1.105444 1.572041
+0.38500 0.636763 1.115606 1.581407
+0.39000 0.641896 1.122422 1.590665
+0.39500 0.647714 1.127934 1.600034
+0.40000 0.654211 1.138012 1.609725
+0.40500 0.661350 1.145538 1.619559
+0.41000 0.669070 1.150952 1.629192
+0.41500 0.677284 1.160958 1.638796
+0.42000 0.685887 1.169001 1.648817
+0.42500 0.694756 1.174491 1.658962
+0.43000 0.703756 1.184528 1.668805
+0.43500 0.712750 1.192891 1.678943
+0.44000 0.721598 1.198573 1.689435
+0.44500 0.730168 1.208790 1.699564
+0.45000 0.738341 1.217278 1.710037
+0.45500 0.746019 1.223256 1.720773
+0.46000 0.753124 1.233802 1.731159
+0.46500 0.759609 1.242217 1.742180
+0.47000 0.765457 1.248630 1.752907
+0.47500 0.770683 1.259607 1.763959
+0.48000 0.775336 1.267751 1.775117
+0.48500 0.779495 1.274827 1.786269
+0.49000 0.783267 1.286225 1.797759
+0.49500 0.786785 1.293938 1.809147
+0.50000 0.790197 1.302006 1.820868
+0.50500 0.793664 1.313627 1.832625
+0.51000 0.797349 1.320889 1.844471
+0.51500 0.801412 1.330332 1.856718
+0.52000 0.805997 1.341726 1.868680
+0.52500 0.811229 1.348827 1.881292
+0.53000 0.817204 1.359891 1.893739
+0.53500 0.823984 1.370433 1.906306
+0.54000 0.831592 1.378119 1.919411
+0.54500 0.840010 1.390576 1.932381
+0.55000 0.849179 1.399806 1.945431
+0.55500 0.859000 1.409185 1.958981
+0.56000 0.869339 1.422027 1.972722
+0.56500 0.880036 1.430291 1.986420
+0.57000 0.890907 1.442177 2.000276
+0.57500 0.901762 1.453862 2.014487
+0.58000 0.912410 1.462773 2.029026
+0.58500 0.922675 1.476575 2.043784
+0.59000 0.932403 1.486320 2.058714
+0.59500 0.941480 1.498002 2.073832
+0.60000 0.949833 1.511332 2.089176
+0.60500 0.957440 1.520802 2.104778
+0.61000 0.964338 1.535417 2.120658
+0.61500 0.970617 1.546304 2.136826
+0.62000 0.976421 1.558853 2.153288
+0.62500 0.981939 1.573113 2.170036
+0.63000 0.987397 1.583672 2.187050
+0.63500 0.993043 1.599540 2.204306
+0.64000 0.999131 1.610917 2.221834
+0.64500 1.005907 1.625607 2.239767
+0.65000 1.013585 1.639904 2.258231
+0.65500 1.022336 1.652575 2.277066
+0.66000 1.032270 1.669466 2.295976
+0.66500 1.043425 1.681488 2.315296
+0.67000 1.055763 1.699156 2.335383
+0.67500 1.069164 1.712495 2.355504
+0.68000 1.083435 1.729367 2.376139
+0.68500 1.098320 1.745162 2.397448
+0.69000 1.113516 1.760791 2.418807
+0.69500 1.128699 1.779054 2.441132
+0.70000 1.143547 1.793940 2.463500
+0.70500 1.157771 1.814041 2.486723
+0.71000 1.171140 1.829027 2.510441
+0.71500 1.183511 1.850279 2.534429
+0.72000 1.194848 1.866077 2.559430
+0.72500 1.205234 1.888067 2.584990
+0.73000 1.214872 1.905073 2.610940
+0.73500 1.224082 1.927727 2.637580
+0.74000 1.233276 1.946048 2.665045
+0.74500 1.242927 1.969552 2.693308
+0.75000 1.253533 1.989113 2.722342
+0.75500 1.265562 2.013809 2.752168
+0.76000 1.279409 2.034456 2.782847
+0.76500 1.295344 2.060744 2.814503
+0.77000 1.313473 2.082355 2.847257
+0.77500 1.333715 2.110563 2.880963
+0.78000 1.355791 2.133226 2.915366
+0.78500 1.379242 2.163388 2.951195
+0.79000 1.403464 2.187685 2.988346
+0.79500 1.427777 2.219235 3.026338
+0.80000 1.451499 2.246518 3.066139
+0.80500 1.474043 2.278211 3.107127
+0.81000 1.495010 2.310287 3.149411
+0.81500 1.514277 2.341168 3.193712
+0.82000 1.532050 2.378573 3.239746
+0.82500 1.548894 2.410353 3.287511
+0.83000 1.565699 2.450084 3.337196
+0.83500 1.583605 2.487911 3.388909
+0.84000 1.603866 2.525979 3.442773
+0.84500 1.627676 2.571680 3.499442
+0.85000 1.655970 2.612437 3.558904
+0.85500 1.689231 2.658355 3.620673
+0.86000 1.727343 2.709910 3.686095
+0.86500 1.769524 2.757132 3.754974
+0.87000 1.814378 2.810233 3.827274
+0.87500 1.860081 2.870441 3.903763
+0.88000 1.904718 2.928099 3.984848
+0.88500 1.946721 2.988281 4.070469
+0.89000 1.985357 3.058146 4.162041
+0.89500 2.021164 3.132701 4.259460
+0.90000 2.056199 3.207382 4.364314
+0.90500 2.093980 3.286198 4.476610
+0.91000 2.139002 3.374352 4.597343
+0.91500 2.195817 3.472564 4.729057
+0.92000 2.267773 3.579347 4.871228
+0.92500 2.355670 3.694502 5.027332
+0.93000 2.456819 3.819780 5.199774
+0.93500 2.565069 3.958002 5.389508
+0.94000 2.672424 4.112396 5.602175
+0.94500 2.772556 4.286380 5.842883
+0.95000 2.865857 4.483215 6.116054
+0.95500 2.964526 4.706153 6.431200
+0.96000 3.094645 4.964972 6.801305
+0.96500 3.290983 5.288603 7.245152
+0.97000 3.580847 5.683121 7.791106
+\end{filecontents*}
 
 % ==========================================================
 % Paquets
@@ -415,7 +976,7 @@ A l'energia cinètica, el factor $\dot\theta_i\dot\theta_j$ ja és de segon ordr
 
 \subsection{Forma matricial}
 
-El lagrangià~\eqref{eq:L_harm} és una forma quadràtica. Definim la \emph{matriu de massa} $M$ i la \emph{matriu de rigidesa} $K$:
+El lagrangià~\eqref{eq:L_harm} és una forma quadràtica, i el tractament que segueix és el general de les petites oscil·lacions~\cite{goldstein}. Definim la \emph{matriu de massa} $M$ i la \emph{matriu de rigidesa} $K$:
 \begin{equation}
 M_{ij}=ml^2\bigl(N-\max(i,j)+1\bigr),\qquad K_{ij}=mgl\,(N-i+1)\,\delta_{ij}.
 \label{eq:MK}
@@ -619,7 +1180,7 @@ Ara volem escriure cada terme de~\eqref{eq:H_modes} en la forma
 \begin{equation}
 \hat H=\sum_{k=1}^{N}\hbar\omega_k\left(\hat a_k^\dagger\hat a_k+\frac12\right).
 \end{equation}
-Com que els modes són independents, n'hi ha prou amb estudiar-ne un. Per simplificar la notació escrivim $\hat q$, $\hat p$, $\hat a$ i $\omega$, amb $\hat H=\frac12(\hat p^2+\omega^2\hat q^2)$ i $[\hat q,\hat p]=\ii\hbar$.
+Com que els modes són independents, n'hi ha prou amb estudiar-ne un. És el tractament estàndard de l'oscil·lador harmònic quàntic~\cite{sakurai}. Per simplificar la notació escrivim $\hat q$, $\hat p$, $\hat a$ i $\omega$, amb $\hat H=\frac12(\hat p^2+\omega^2\hat q^2)$ i $[\hat q,\hat p]=\ii\hbar$.
 
 \subsection{Construcció}
 
@@ -788,7 +1349,7 @@ Escrivim el lagrangià~\eqref{eq:L_harm} en aquestes variables. L'energia cinèt
 Ara la matriu de massa és diagonal ($m$ vegades la identitat) i la de rigidesa és tridiagonal. L'acoblament no ha desaparegut: ha passat de l'energia cinètica a l'energia potencial. Cada massa només està lligada a les seves veïnes a través de la tensió dels dos braços que la toquen. Aquesta forma ja és la d'una corda discretitzada.
 
 \begin{nota}[title={Comprovació.}]
-Els dos lagrangians, \eqref{eq:L_harm} i \eqref{eq:L_cart}, són el mateix escrit en coordenades diferents, i per tant han de donar el mateix espectre. Ho he comprovat numèricament diagonalitzant les dues parelles de matrius per a diversos valors de $N$: les freqüències coincideixen fins a la precisió de la màquina.
+Els dos lagrangians, \eqref{eq:L_harm} i \eqref{eq:L_cart}, són el mateix escrit en coordenades diferents, i per tant han de donar el mateix espectre. Ho he comprovat numèricament diagonalitzant les dues parelles de matrius per a $N=2$, 3, 5, 10, 20, 50, 100 i 200 (funció \texttt{comprova\_espectres} de l'annex~\ref{ann:dades}): la diferència relativa màxima entre les freqüències és d'ordre $10^{-15}$ fins a $N=20$ i no supera $4\times10^{-13}$ fins a $N=200$, és a dir, coincideixen fins a la precisió de la màquina.
 \end{nota}
 
 \subsection{El límit \texorpdfstring{$N\to\infty$}{N → ∞}}
@@ -855,20 +1416,20 @@ $\infty$ (Bessel, $\alpha_n/2$) & 1,20241 & 2,76004 & 4,32686 \\
   xtick={1,2,5,10,20,50,100},
   legend pos=south east, legend cell align=left,
 ]
-\addplot[blauFosc,only marks,mark=*,mark size=1.5pt] table[x=N,y=w1]{figures/conv.dat};
-\addplot[ocre,only marks,mark=square*,mark size=1.4pt] table[x=N,y=w2]{figures/conv.dat};
-\addplot[vermellos,only marks,mark=triangle*,mark size=1.8pt] table[x=N,y=w3]{figures/conv.dat};
+\addplot[blauFosc,only marks,mark=*,mark size=1.5pt] table[x=N,y=w1]{bnq_conv.dat};
+\addplot[ocre,only marks,mark=square*,mark size=1.4pt] table[x=N,y=w2]{bnq_conv.dat};
+\addplot[vermellos,only marks,mark=triangle*,mark size=1.8pt] table[x=N,y=w3]{bnq_conv.dat};
 \addplot[blauFosc,dashed,domain=0.85:120] {1.20241};
 \addplot[ocre,dashed,domain=0.85:120] {2.76004};
 \addplot[vermellos,dashed,domain=0.85:120] {4.32686};
 \legend{$n=1$,$n=2$,$n=3$,límit continu $\alpha_n/2$}
 \end{axis}
 \end{tikzpicture}
-\caption{Convergència de les freqüències de la cadena discreta (punts) cap a les freqüències de Bessel de la corda contínua (línies discontínues). Per al mode fonamental, l'error relatiu decreix aproximadament com $1/N$.}
+\caption{Convergència de les freqüències de la cadena discreta (punts) cap a les freqüències de Bessel de la corda contínua (línies discontínues). Per al mode fonamental, l'error relatiu decreix aproximadament com $1/N$. El mode 3 no és monòton per a $N$ petit (vegeu el text).}
 \label{fig:conv}
 \end{figure}
 
-Es veu clarament que les freqüències convergeixen, i que ho fan més lentament com més alt és el mode. Això té sentit: un mode alt té més nodes, i per resoldre'l bé calen més pèndols per longitud d'ona. Per a qualsevol $N$ finit, només els modes amb longitud d'ona molt més gran que $l$ estan ben descrits pel continu. Aquesta observació és exactament la que ens caldrà a la secció~\ref{sec:malson}.
+Les freqüències convergeixen cap al límit continu, i ho fan més lentament com més alt és el mode. Els modes 1 i 2 creixen monòtonament cap al seu límit, però el mode 3 no: la columna d'$\omega_3$ baixa de $4{,}344$ ($N=3$) a un mínim de $4{,}2375$ a $N=6$ (fitxer de dades complet, annex~\ref{ann:dades}), per sota del valor límit, i només a partir d'aquí creix monòtonament cap a $4{,}32686$. La raó és que per a $N$ petit el mode 3 és un dels modes més alts de la cadena (per a $N=3$, el més alt de tots), on la discretització no s'assembla gens a la corda contínua; la convergència només es pot considerar regular quan $N\gg n$. A partir de $N\approx10$ les tres columnes s'acosten al límit de manera monòtona. Això té sentit: un mode alt té més nodes, i per resoldre'l bé calen més pèndols per longitud d'ona. Per a qualsevol $N$ finit, només els modes amb longitud d'ona molt més gran que $l$ estan ben descrits pel continu. Aquesta observació és exactament la que ens caldrà a la secció~\ref{sec:malson}.
 
 % ==========================================================
 \section{La corda penjada clàssica}\label{sec:corda}
@@ -942,7 +1503,7 @@ Amb $u=gz^2/(4\omega^2)$ tenim $\frac{\dd}{\dd u}=\frac{2\omega^2}{gz}\frac{\dd}
 \end{equation}
 que és l'\textbf{equació de Bessel d'ordre zero}: és exactament el que va trobar Bernoulli, tot i que ell no li posava aquest nom. La solució general és $\phi=c_1J_0(z)+c_2Y_0(z)$. La funció de segona espècie $Y_0$ divergeix logarítmicament quan $z\to0$, és a dir, a l'extrem lliure, i per tant la condició de regularitat obliga a prendre $c_2=0$.
 
-La condició a l'extrem fix, $\phi(0)=0$, fixa les freqüències. A $y=0$ tenim $z=2\omega\sqrt{L/g}$, de manera que cal $J_0\bigl(2\omega\sqrt{L/g}\bigr)=0$. Si $\alpha_n$ és l'$n$-èsim zero positiu de $J_0$ ($\alpha_1\simeq2{,}405$, $\alpha_2\simeq5{,}520$, $\alpha_3\simeq8{,}654$, \dots~\cite{dlmf}):
+La condició a l'extrem fix, $\phi(0)=0$, fixa les freqüències. A $y=0$ tenim $z=2\omega\sqrt{L/g}$, de manera que cal $J_0\bigl(2\omega\sqrt{L/g}\bigr)=0$. Si $\alpha_n$ és l'$n$-èsim zero positiu de $J_0$ ($\alpha_1\simeq2{,}405$, $\alpha_2\simeq5{,}520$, $\alpha_3\simeq8{,}654$, \dots~\cite[\S10.21]{dlmf}):
 
 \begin{resultat}[title={Modes de la corda penjada}]
 \begin{equation}
@@ -952,7 +1513,7 @@ La condició a l'extrem fix, $\phi(0)=0$, fixa les freqüències. A $y=0$ tenim 
 \end{equation}
 \end{resultat}
 
-Dues observacions. Primera: les freqüències no estan en proporció entera ($\omega_2/\omega_1\simeq2{,}295$, $\omega_3/\omega_1\simeq3{,}598$), i per això una corda penjada no «sona» harmònicament com una corda de guitarra. Segona: per a $n$ gran, $\alpha_n\simeq(n-\tfrac14)\pi$~\cite{dlmf}, de manera que les freqüències creixen aproximadament de manera lineal amb $n$. Aquest detall serà important més endavant.
+Dues observacions. Primera: les freqüències no estan en proporció entera ($\omega_2/\omega_1\simeq2{,}295$, $\omega_3/\omega_1\simeq3{,}598$), i per això una corda penjada no «sona» harmònicament com una corda de guitarra. Segona: per a $n$ gran, $\alpha_n\simeq(n-\tfrac14)\pi$ (primer terme de l'expansió de McMahon~\cite[\S10.21(vi)]{dlmf}), de manera que les freqüències creixen aproximadament de manera lineal amb $n$. Aquest detall serà important més endavant.
 
 \subsection{Ortogonalitat i normalització}
 
@@ -976,7 +1537,7 @@ Per calcular la constant, canviem de variable $s=\sqrt{(L-y)/L}$, amb $\dd y=-2L
 \begin{equation}
 \int_0^LJ_0^2\!\left(\alpha_n\sqrt{\tfrac{L-y}{L}}\right)\dd y=2L\int_0^1 s\,J_0^2(\alpha_ns)\,\dd s=L\,J_1^2(\alpha_n),
 \end{equation}
-on a l'últim pas hem fet servir la integral coneguda $\int_0^1sJ_0^2(\alpha s)\,\dd s=\frac12\bigl[J_0^2(\alpha)+J_1^2(\alpha)\bigr]$~\cite{dlmf} i que $J_0(\alpha_n)=0$. Per tant:
+on a l'últim pas hem fet servir la integral coneguda $\int_0^1sJ_0^2(\alpha s)\,\dd s=\frac12\bigl[J_0^2(\alpha)+J_1^2(\alpha)\bigr]$ (cas $\mu=0$ de~\cite[eq.~10.22.5]{dlmf}, amb $J_{-1}=-J_1$) i que $J_0(\alpha_n)=0$. Per tant:
 \begin{resultat}[title={Funcions pròpies normalitzades}]
 \begin{equation}
 \phi_n(y)=\frac{1}{\sqrt{\lambda L}\,|J_1(\alpha_n)|}\;J_0\!\left(\alpha_n\sqrt{\frac{L-y}{L}}\right).
@@ -1004,20 +1565,20 @@ que és l'equivalent continu de $U^TKU=\Omega^2$.
   grid=major, grid style={grisSuau!20},
 ]
 \nextgroupplot[title={\small $n=1$}, title style={yshift=-3pt}]
-  \addplot[blauFosc,thick] table[x=m1,y=eta]{figures/modes.dat};
-  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d1,y=eta]{figures/modesN12.dat};
+  \addplot[blauFosc,thick] table[x=m1,y=eta]{bnq_modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d1,y=eta]{bnq_modesN12.dat};
 \nextgroupplot[title={\small $n=2$}, title style={yshift=-3pt}]
-  \addplot[blauFosc,thick] table[x=m2,y=eta]{figures/modes.dat};
-  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d2,y=eta]{figures/modesN12.dat};
+  \addplot[blauFosc,thick] table[x=m2,y=eta]{bnq_modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d2,y=eta]{bnq_modesN12.dat};
 \nextgroupplot[title={\small $n=3$}, title style={yshift=-3pt}]
-  \addplot[blauFosc,thick] table[x=m3,y=eta]{figures/modes.dat};
-  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d3,y=eta]{figures/modesN12.dat};
+  \addplot[blauFosc,thick] table[x=m3,y=eta]{bnq_modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d3,y=eta]{bnq_modesN12.dat};
 \nextgroupplot[title={\small $n=4$}, title style={yshift=-3pt}]
-  \addplot[blauFosc,thick] table[x=m4,y=eta]{figures/modes.dat};
-  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d4,y=eta]{figures/modesN12.dat};
+  \addplot[blauFosc,thick] table[x=m4,y=eta]{bnq_modes.dat};
+  \addplot[ocre,only marks,mark=*,mark size=1.3pt] table[x=d4,y=eta]{bnq_modesN12.dat};
 \end{groupplot}
 \end{tikzpicture}
-\caption{Els quatre primers modes normals de la corda penjada, normalitzats segons~\eqref{eq:norm} (línies) i dibuixats amb l'eix $y$ cap avall, com la corda real. Els punts són els modes de la cadena discreta amb $N=12$ pèndols en coordenades cartesianes, amb la normalització equivalent. L'amplitud creix cap a l'extrem lliure i que els nodes s'hi amunteguen.}
+\caption{Els quatre primers modes normals de la corda penjada, normalitzats segons~\eqref{eq:norm} (línies) i dibuixats amb l'eix $y$ cap avall, com la corda real. Els punts són els modes de la cadena discreta amb $N=12$ pèndols en coordenades cartesianes, amb la normalització equivalent. L'amplitud creix cap a l'extrem lliure i els nodes s'hi amunteguen.}
 \label{fig:modes}
 \end{figure}
 
@@ -1138,7 +1699,7 @@ Els dos commutadors nuls surten directament de $[\hat q_n,\hat q_m]=[\hat p_n,\h
 
 \subsection{Equacions de Heisenberg}
 
-En la representació de Heisenberg, un operador sense dependència temporal explícita evoluciona segons $\ii\hbar\,\dd\hat A/\dd t=[\hat A,\hat H]$. Per a cada mode, amb $[\hat q_n,\hat p_m]=\ii\hbar\delta_{nm}$,
+En la representació de Heisenberg~\cite{sakurai}, un operador sense dependència temporal explícita evoluciona segons $\ii\hbar\,\dd\hat A/\dd t=[\hat A,\hat H]$. Per a cada mode, amb $[\hat q_n,\hat p_m]=\ii\hbar\delta_{nm}$,
 \begin{equation}
 \frac{\dd\hat q_n}{\dd t}=\frac{1}{\ii\hbar}[\hat q_n,\hat H]=\hat p_n,\qquad
 \frac{\dd\hat p_n}{\dd t}=\frac{1}{\ii\hbar}[\hat p_n,\hat H]=-\omega_n^2\hat q_n,
@@ -1247,17 +1808,19 @@ Ara bé, això és una redefinició de l'origen d'energies, no una demostració 
 
 \subsection{Les fluctuacions del desplaçament també divergeixen}
 
-L'energia no és l'única cosa que divergeix. Calculem la dispersió del desplaçament en un punt de la corda a l'estat fonamental. Amb~\eqref{eq:x_op}, i fent servir $\langle0|\hat a_n\hat a_m^\dagger|0\rangle=\delta_{nm}$ (els altres termes s'anul·len),
+L'energia no és l'única cosa que divergeix. Calculem la variància del desplaçament, $\langle0|\hat x^2|0\rangle$ (el valor mitjà és zero), en un punt de la corda a l'estat fonamental; la seva arrel quadrada és la desviació estàndard $\sigma_x(y)$, que té dimensions de longitud. Amb~\eqref{eq:x_op}, i fent servir $\langle0|\hat a_n\hat a_m^\dagger|0\rangle=\delta_{nm}$ (els altres termes s'anul·len),
 \begin{equation}
 \langle0|\hat x^2(y,t)|0\rangle=\sum_{n=1}^{\infty}\frac{\hbar}{2\omega_n}\,\phi_n^2(y)
 =\frac{\hbar}{\lambda\sqrt{gL}}\;S(y),\qquad
 S(y)=\sum_{n=1}^{\infty}\frac{J_0^2\!\left(\alpha_n\sqrt{(L-y)/L}\right)}{\alpha_n\,J_1^2(\alpha_n)} .
 \label{eq:fluct}
 \end{equation}
-Convergeix aquesta suma? Per a $n$ gran fem servir les formes asimptòtiques de les funcions de Bessel~\cite{dlmf}: $J_1^2(\alpha_n)\simeq2/(\pi\alpha_n)$ i, en un punt interior amb $s=\sqrt{(L-y)/L}$, $J_0^2(\alpha_ns)$ oscil·la amb valor mitjà $1/(\pi\alpha_ns)$. Cada terme es comporta doncs com $1/(2s\,\alpha_n)\sim1/n$, i
+Convergeix aquesta suma? Per a $n$ gran fem servir les formes asimptòtiques de les funcions de Bessel per a argument gran~\cite[eq.~10.7.8]{dlmf}: $J_1^2(\alpha_n)\simeq2/(\pi\alpha_n)$ i, en un punt interior amb $s=\sqrt{(L-y)/L}$, $J_0^2(\alpha_ns)$ oscil·la amb valor mitjà $1/(\pi\alpha_ns)$. Cada terme es comporta doncs com $1/(2s\,\alpha_n)\sim1/n$, i
 \begin{equation}
-S(y)\simeq\frac{\ln N_{\max}}{2\pi\sqrt{(L-y)/L}}+\text{(constant)}\qquad\text{(punts interiors)}.
+S(y)\simeq\frac{\ln N_{\max}}{2\pi\sqrt{(L-y)/L}}+C(y)\qquad\text{(punts interiors)}.
+\label{eq:Sasimp}
 \end{equation}
+La constant $C(y)$ no depèn del tall i recull la contribució dels modes baixos, on les formes asimptòtiques no valen. No té una expressió tancada senzilla, però es pot calcular numèricament restant el terme logarítmic a la suma parcial; a la meitat de la corda dona $C(L/2)\simeq0{,}266$ (el valor és estable fins a la tercera xifra entre $N_{\max}=10^3$ i $2\times10^6$). Aquest és el valor que es fa servir als ordres de magnitud de més avall.
 És una divergència \emph{logarítmica}, la típica d'un camp en una dimensió espacial. A l'extrem lliure la cosa és pitjor: allà $J_0(0)=1$, cada terme val $\simeq\pi/2$ i la suma creix \emph{linealment}, $S(L)\simeq\pi N_{\max}/2$. Això té una explicació física: a l'extrem lliure la tensió s'anul·la, la corda no té res que la retingui, i els modes de freqüència alta s'hi acumulen (és el mateix amuntegament de nodes que es veu a la figura~\ref{fig:modes}).
 
 \begin{figure}[ht]
@@ -1271,17 +1834,17 @@ S(y)\simeq\frac{\ln N_{\max}}{2\pi\sqrt{(L-y)/L}}+\text{(constant)}\qquad\text{(
   legend pos=north west, legend cell align=left,
   grid=major, grid style={grisSuau!20},
 ]
-\addplot[grisSuau,thick] table[x=eta,y=S10]{figures/zpf.dat};
-\addplot[ocre,thick] table[x=eta,y=S100]{figures/zpf.dat};
-\addplot[blauFosc,thick] table[x=eta,y=S1000]{figures/zpf.dat};
+\addplot[grisSuau,thick] table[x=eta,y=S10]{bnq_zpf.dat};
+\addplot[ocre,thick] table[x=eta,y=S100]{bnq_zpf.dat};
+\addplot[blauFosc,thick] table[x=eta,y=S1000]{bnq_zpf.dat};
 \legend{$N_{\max}=10$,$N_{\max}=100$,$N_{\max}=1000$}
 \end{axis}
 \end{tikzpicture}
-\caption{Suma adimensional $S(y)$ de l'equació~\eqref{eq:fluct}, proporcional a la dispersió quàntica del desplaçament a l'estat fonamental, calculada amb diferents talls. A l'interior de la corda, multiplicar $N_{\max}$ per deu només suma una quantitat aproximadament constant (creixement logarítmic). Cap a l'extrem lliure, $y\to L$, la dependència en el tall és molt més forta.}
+\caption{Suma adimensional $S(y)$ de l'equació~\eqref{eq:fluct}, proporcional a la variància quàntica del desplaçament a l'estat fonamental, calculada amb diferents talls. A l'interior de la corda, multiplicar $N_{\max}$ per deu només suma una quantitat aproximadament constant (creixement logarítmic). Cap a l'extrem lliure, $y\to L$, la dependència en el tall és molt més forta.}
 \label{fig:fluct}
 \end{figure}
 
-La figura~\ref{fig:fluct} ho mostra numèricament. La conclusió és la mateixa que abans: el desplaçament en un \emph{punt} exacte no és una quantitat ben definida en el model continu ideal. El que té sentit físic és el desplaçament mitjà sobre una regió petita però finita (al capdavall, qualsevol aparell de mesura té una mida) o, equivalentment, un model amb un tall a l'escala microscòpica.
+La figura~\ref{fig:fluct} ho mostra numèricament: a l'interior, cada factor 10 en $N_{\max}$ suma aproximadament el mateix valor, mentre que prop de l'extrem lliure la suma depèn molt més del tall. La conclusió és la mateixa que abans: el desplaçament en un \emph{punt} exacte no és una quantitat ben definida en el model continu ideal. El que té sentit físic és el desplaçament mitjà sobre una regió petita però finita (al capdavall, qualsevol aparell de mesura té una mida) o, equivalentment, un model amb un tall a l'escala microscòpica.
 
 \subsection{Ordres de magnitud: per què la corda sembla clàssica}
 
@@ -1292,7 +1855,7 @@ Posem-hi números per veure la mida de tot això. Prenem una corda de $L=\SI{1}{
 
 \item \textbf{Comparació tèrmica.} A temperatura ambient, $k_BT\simeq\SI{4.1e-21}{J}$. L'ocupació tèrmica mitjana del mode fonamental és $\bar n\simeq k_BT/\hbar\omega_1\sim10^{13}$ fonons. Amb tants quàntums, el caràcter discret de l'energia és completament invisible.
 
-\item \textbf{Amplitud de punt zero.} L'amplitud quàntica del mode fonamental a l'extrem lliure és $\sqrt{\hbar/2\omega_1}\,\phi_1(L)\simeq\SI{3e-17}{m}$, unes vint-i-cinc vegades més petita que el radi d'un protó. Si sumem tots els modes fins a un tall de l'ordre del nombre d'àtoms al llarg de la corda ($N_{\max}\sim10^{9}$--$10^{10}$), l'equació~\eqref{eq:fluct} dona, a la meitat de la corda, una dispersió d'uns $\SI{6e-17}{m}$. Gràcies al logaritme, el resultat gairebé no depèn de quin tall triem exactament.
+\item \textbf{Amplitud de punt zero.} L'amplitud quàntica del mode fonamental a l'extrem lliure és $\sqrt{\hbar/2\omega_1}\,\phi_1(L)\simeq\SI{3e-17}{m}$, unes vint-i-cinc vegades més petita que el radi d'un protó. Si sumem tots els modes fins a un tall de l'ordre del nombre d'àtoms al llarg de la corda ($N_{\max}\sim10^{9}$--$10^{10}$), l'equació~\eqref{eq:fluct} dona, a la meitat de la corda, una desviació estàndard $\sigma_x=\sqrt{\langle\hat x^2\rangle}$ d'uns $\SI{6e-17}{m}$ ($\SI{5.8e-17}{m}$ amb $N_{\max}=10^9$ i $\SI{6.1e-17}{m}$ amb $N_{\max}=10^{10}$, prenent $C(L/2)\simeq0{,}266$ a l'equació~\eqref{eq:Sasimp}). Gràcies al logaritme, en aquest punt interior el resultat gairebé no depèn de quin tall triem exactament. Això \emph{no} val a l'extrem lliure: allà $S(L)\simeq\pi N_{\max}/2$ creix linealment i $\sigma_x(L)$ passa d'uns $\SI{1.0e-12}{m}$ a uns $\SI{3.3e-12}{m}$ quan $N_{\max}$ va de $10^9$ a $10^{10}$, de manera que el valor a l'extrem depèn directament del tall.
 
 \item \textbf{Amplitud tèrmica.} En canvi, l'agitació tèrmica del mateix mode a l'extrem lliure és d'ordre $\phi_1(L)\sqrt{k_BT}/\omega_1\simeq\SI{1.5e-10}{m}$, uns $\sqrt{2\bar n}\sim5\times10^6$ cops més gran que la de punt zero.
 \end{itemize}
@@ -1317,6 +1880,135 @@ En aquest treball he seguit el camí que va fer Bernoulli, del sistema discret a
 \end{enumerate}
 
 Els resultats s'han d'entendre dins de les hipòtesis del model: petites oscil·lacions, corda flexible, inextensible i uniforme, i tensió estàtica prescrita. Hi ha diverses extensions naturals que no he tractat, com ara els termes anharmònics que acoblarien els fonons entre ells, una densitat no uniforme o un estudi més detallat dels estats coherents i comprimits de la corda. Al final, el que més m'ha agradat d'aquest problema és que un sistema que tothom pot tenir penjat a casa conté, a petita escala, tota l'estructura d'una teoria quàntica de camps, amb fonons, buit, relacions canòniques locals i divergències incloses.
+
+% ==========================================================
+\appendix
+\section{Reproductibilitat: dades de les figures}\label{ann:dades}
+% ==========================================================
+Les dades de la taula~\ref{tab:conv} i de les figures~\ref{fig:conv}, \ref{fig:modes} i~\ref{fig:fluct} estan incrustades al mateix fitxer font (entorns \texttt{filecontents*} del preàmbul), de manera que el document compila sense cap fitxer extern. Es poden regenerar amb el programa següent (Python~3 amb \texttt{numpy} i \texttt{scipy}), que també és a la carpeta del projecte com a \texttt{genera\_dades.py}. El programa escriu els fitxers \texttt{figures/*.dat}, però el document no els llegeix: fa servir les còpies incrustades al preàmbul, que LaTeX escriu com a \texttt{bnq\_*.dat}. Per tant, si es regeneren les dades, cal copiar el contingut de cada fitxer \texttt{figures/*.dat} al bloc \texttt{filecontents*} corresponent i esborrar els \texttt{bnq\_*.dat} existents, perquè \texttt{filecontents*} no sobreescriu un fitxer que ja existeix. El programa també executa la comprovació de la nota de la secció~\ref{sec:continu}. Els valors de la constant $C(L/2)$ i de $\sigma_x$ de la secció~\ref{sec:malson} s'han obtingut amb les mateixes funcions, sumant la sèrie~\eqref{eq:fluct} fins a $N_{\max}=2\times10^6$ (amb $\alpha_n\simeq(n-\tfrac14)\pi$ per a $n>2\times10^5$).
+{\footnotesize
+\begin{verbatim}
+#!/usr/bin/env python3
+"""Regenera els fitxers de dades de figures/ per a "Bernoulli's Nightmare Goes Quantum".
+
+Requereix numpy i scipy.  Ús (des de la carpeta del projecte):
+    python genera_dades.py
+Escriu figures/conv.dat, figures/modes.dat, figures/modesN12.dat i figures/zpf.dat,
+i comprova que l'espectre en coordenades cartesianes coincideix amb el de les angulars.
+
+IMPORTANT: el document fa servir les còpies d'aquestes dades incrustades al preàmbul
+de main.tex (entorns filecontents* que escriuen bnq_*.dat). Si es regeneren les dades,
+cal copiar el contingut de cada figures/*.dat al bloc filecontents* corresponent
+(i esborrar els bnq_*.dat que LaTeX hagi escrit abans, perquè no se sobreescriuen).
+"""
+import os
+import numpy as np
+from scipy.linalg import eigh
+from scipy.special import j0, j1, jn_zeros
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
+os.makedirs(OUT, exist_ok=True)
+
+
+def freqs_cadena(N):
+    """Freqüències adimensionals w*sqrt(L/g) de la cadena de N pèndols (L=N l fixa).
+    Matrius de la secció 3: M_ij = m l^2 (N-max(i,j)+1), K_ij = m g l (N-i+1) delta_ij,
+    amb m = l = g = 1, i per tant L = N."""
+    i = np.arange(1, N + 1)
+    M = (N - np.maximum.outer(i, i) + 1).astype(float)
+    K = np.diag((N - i + 1).astype(float))
+    w2 = eigh(K, M, eigvals_only=True)
+    return np.sqrt(w2) * np.sqrt(N)
+
+
+def modes_cartesians(N):
+    """Modes de la cadena en coordenades cartesianes x_i (massa m=1 a y_i = i l).
+    Tensió del braç j: (N-j+1) m g.
+    Normalització u^T M u = 1, escalada a sqrt(lambda L)."""
+    T = (N - np.arange(1, N + 1) + 1).astype(float)  # tensions dels braços 1..N
+    K = np.zeros((N, N))
+    for j in range(N):  # braç j uneix la massa j-1 (o el punt fix) amb la massa j
+        K[j, j] += T[j]
+        if j > 0:
+            K[j - 1, j - 1] += T[j]
+            K[j, j - 1] -= T[j]
+            K[j - 1, j] -= T[j]
+    w2, U = eigh(K, np.eye(N))
+    U = U * np.sqrt(N)  # sqrt(lambda L) amb lambda = m/l = 1 i L = N
+    U = U * np.sign(U[-1, :])  # signe: positiu a l'extrem lliure
+    return U
+
+
+def comprova_espectres(Ns=(2, 3, 5, 10, 20, 50, 100, 200)):
+    """Compara les freqüències de la cadena en coordenades angulars
+    (M plena, K diagonal) i en coordenades cartesianes (M diagonal,
+    K tridiagonal). Retorna la diferència relativa màxima."""
+    pitjor = 0.0
+    for N in Ns:
+        w_ang = np.sort(freqs_cadena(N))
+        T = (N - np.arange(1, N + 1) + 1).astype(float)
+        K = np.zeros((N, N))
+        for j in range(N):
+            K[j, j] += T[j]
+            if j > 0:
+                K[j - 1, j - 1] += T[j]; K[j, j - 1] -= T[j]; K[j - 1, j] -= T[j]
+        w_cart = np.sort(np.sqrt(eigh(K, np.eye(N), eigvals_only=True)) * np.sqrt(N))
+        dif = np.max(np.abs(w_cart - w_ang) / w_ang)
+        pitjor = max(pitjor, dif)
+        print(f"  N = {N:3d}: diferència relativa màxima = {dif:.1e}")
+    return pitjor
+
+
+def main():
+    # conv.dat
+    Ns = list(range(1, 31)) + [35, 40, 50, 60, 80, 100]
+    with open(os.path.join(OUT, "conv.dat"), "w") as f:
+        f.write("N w1 w2 w3\n")
+        for N in Ns:
+            w = freqs_cadena(N)
+            v = [f"{w[k]:.6f}" if k < N else "nan" for k in range(3)]
+            f.write(f"{N} " + " ".join(v) + "\n")
+
+    # modes.dat (modes continus, adimensionals: sqrt(lambda L) phi_n)
+    a = jn_zeros(0, 4)
+    eta = np.linspace(0, 1, 301)
+    s = np.sqrt(1 - eta)
+    with open(os.path.join(OUT, "modes.dat"), "w") as f:
+        f.write("eta m1 m2 m3 m4\n")
+        for e, ss in zip(eta, s):
+            m = [j0(a[n] * ss) / abs(j1(a[n])) for n in range(4)]
+            f.write(f"{e:.5f} " + " ".join(f"{x:.6f}" for x in m) + "\n")
+
+    # modesN12.dat (cadena discreta, N = 12)
+    N = 12
+    U = modes_cartesians(N)
+    with open(os.path.join(OUT, "modesN12.dat"), "w") as f:
+        f.write("eta d1 d2 d3 d4\n0 0 0 0 0\n")
+        for i in range(N):
+            vals = " ".join(f"{U[i, n]:.6f}" for n in range(4))
+            f.write(f"{(i + 1) / N:.5f} {vals}\n")
+
+    # zpf.dat: S(y) amb tall N_max (eq. fluct)
+    talls = [10, 100, 1000]
+    a = jn_zeros(0, max(talls))
+    eta = np.round(np.arange(0, 0.9701, 0.005), 5)
+    s = np.sqrt(1 - eta)
+    terms = j0(np.outer(s, a)) ** 2 / (a * j1(a) ** 2)  # files: eta, columnes: n
+    cum = np.cumsum(terms, axis=1)
+    with open(os.path.join(OUT, "zpf.dat"), "w") as f:
+        f.write("eta S10 S100 S1000\n")
+        for k, e in enumerate(eta):
+            vals = " ".join(f"{cum[k, Nm - 1]:.6f}" for Nm in talls)
+            f.write(f"{e:.5f} {vals}\n")
+        # nota: a eta = 0 tots els termes s'anul·len perquè J0(alpha_n) = 0
+
+
+if __name__ == "__main__":
+    main()
+    print("Comprovació: espectre cartesià vs angular")
+    print(f"  pitjor cas: {comprova_espectres():.1e}")
+\end{verbatim}
+}
 
 % ==========================================================
 \begingroup
